@@ -4,48 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090a0e">
-  <meta name="description" content="個人遊戲收藏、好友邀請與 Minecraft 影片中心。">
-  <title>GAME HUB — Gaming Identity</title>
+  <meta name="description" content="個人網站與作品收藏。">
+  <title>Zongyou — 個人網站</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="Game Hub 首頁"><span class="brand-mark">G</span><span>GAME<span class="brand-muted">HUB</span></span></a>
-    <nav class="main-nav" aria-label="主要導覽">
-      <a class="nav-link active" href="#home" data-nav="home">總覽</a>
-      <a class="nav-link" href="#library" data-nav="library">遊戲庫</a>
-      <a class="nav-link" href="#journal" data-nav="journal">遊戲日誌</a>
-      <a class="nav-link" href="#videos" data-nav="videos">影片中心</a>
-      <a class="nav-link" href="#profile" data-nav="profile">關於我</a>
-    </nav>
-    <button class="admin-trigger" id="admin-open" type="button"><span class="admin-dot"></span> 管理內容</button>
-  </header>
-
   <main>
-    <section class="hero section" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> PERSONAL GAMING SPACE</div>
-        <h1>ENTER MY<br><span>GAME WORLD.</span></h1>
-        <p class="hero-description" id="hero-description">收藏遊戲、分享好友邀請，紀錄每一段冒險。</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#library">探索遊戲庫 <span>↗</span></a>
-          <a class="button button-quiet" href="#videos">觀看影片</a>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-        <div class="hero-core"><span>GH</span><small>PLAYER<br>ONE</small></div>
-        <div class="floating-chip chip-top">LEVEL UP <b>↗</b></div>
-        <div class="floating-chip chip-bottom"><i></i> GAME LIBRARY</div>
-      </div>
-      <div class="hero-foot"><span>SCROLL TO EXPLORE</span><span class="scroll-line"></span><span id="game-count">00 GAMES</span></div>
-    </section>
-
     <section class="section library-section" id="library">
+      <div class="utility-row">
+        <nav class="main-nav" aria-label="頁面導覽">
+          <a class="nav-link active" href="#library" data-nav="library">遊戲資料庫</a>
+          <a class="nav-link" href="#journal" data-nav="journal">遊戲日誌</a>
+          <a class="nav-link" href="#videos" data-nav="videos">影片</a>
+        </nav>
+        <button class="admin-trigger" id="admin-open" type="button"><span class="admin-dot"></span> 管理內容</button>
+      </div>
       <div class="section-heading">
         <div><div class="eyebrow">YOUR COLLECTION</div><h2>遊戲資料庫<span class="heading-period">.</span></h2><p>所有遊戲與好友邀請，一個地方集中管理。</p></div>
         <div class="heading-tools"><label class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="搜尋遊戲..." aria-label="搜尋遊戲"></label></div>
@@ -70,16 +46,7 @@
       <div class="video-grid" id="video-grid"></div>
     </section>
 
-    <section class="section profile-section" id="profile">
-      <div class="profile-panel">
-        <div class="profile-avatar" id="profile-avatar">Z</div>
-        <div class="profile-copy"><div class="eyebrow">PLAYER PROFILE</div><h2 id="profile-name">ZONGYOU</h2><p id="profile-bio">喜歡遊戲，也喜歡記錄遊戲中的每一刻。</p><div class="social-links" id="social-links"></div></div>
-        <div class="profile-stats"><div><strong id="stat-games">00</strong><span>GAMES</span></div><div><strong id="stat-videos">00</strong><span>VIDEOS</span></div></div>
-      </div>
-    </section>
   </main>
-
-  <footer class="footer"><a class="brand" href="#home"><span class="brand-mark">G</span><span>GAME<span class="brand-muted">HUB</span></span></a><span>BUILT FOR THE LOVE OF GAMES.</span><span>© <span id="year"></span> GAME HUB</span></footer>
 
   <div class="modal-backdrop" id="game-modal" aria-hidden="true">
     <div class="modal game-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-game-title">
