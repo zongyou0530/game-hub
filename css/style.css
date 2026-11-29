@@ -228,3 +228,5 @@ html{scroll-padding-top:24px}
 .journal-disclosure>summary:hover{border-color:#a799e3;background:linear-gradient(110deg,#342b50,#242c40);color:#fff;transform:translateY(-1px)}
 .journal-disclosure>summary:focus-visible{outline:2px solid #b8a8ff;outline-offset:2px}
 .journal-count{margin-left:auto;color:#d0c9e8;font-size:11px;font-weight:600}
+
+.journal-new-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;padding:3px 6px;border:1px solid #8b79c8;border-radius:5px;background:#302746;color:#d9ceff;font:700 8px/1 Inter,"Noto Sans TC",sans-serif;letter-spacing:1px}
