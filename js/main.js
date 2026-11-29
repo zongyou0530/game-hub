@@ -36,11 +36,11 @@ function renderLogs(){
  toggle.hidden=!logs.length;
  if(!logs.length)disclosure.open=true;
  disclosure.ontoggle=()=>{toggle.querySelector(".journal-toggle-label").textContent=disclosure.open?"收合遊戲日誌":"查看全部日誌"};
- $("#journal-list").innerHTML=logs.length?logs.map(log=>{
+ $("#journal-list").innerHTML=logs.length?logs.map((log,index)=>{
   const images=(log.images||[]).map(src=>'<img src="'+safe(src)+'" alt="遊戲截圖" loading="lazy">').join("");
   const id=youtubeId(log.video_url||"");
   const video=id?'<div class="journal-video"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="'+safe(log.title)+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'<div class="journal-video journal-video-empty"></div>';
-  return '<article class="journal-entry"><div class="journal-copy"><div class="journal-date">'+safe(log.date||"")+'</div><h3>'+safe(log.title||"未命名進度")+'</h3><p>'+safe(log.content||"").replace(/\n/g,"<br>")+'</p>'+(images?'<div class="journal-images">'+images+'</div>':"")+'</div>'+video+'</article>';
+  return '<article class="journal-entry"><div class="journal-copy"><div class="journal-date">'+safe(log.date||"")+'</div><h3>'+safe(log.title||"未命名進度")+(index===0?'<span class="journal-new-badge">NEW</span>':"")+'</h3><p>'+safe(log.content||"").replace(/\n/g,"<br>")+'</p>'+(images?'<div class="journal-images">'+images+'</div>':"")+'</div>'+video+'</article>';
  }).join(""):'<div class="empty-state">目前還沒有遊戲日誌。登入管理介面，新增今天的遊玩進度吧。</div>';
 }
 function openGame(i){const g=data.games[i];if(!g)return;activeGame=g;$("#modal-game-title").textContent=g.name;$("#modal-category").textContent="GAME";$("#modal-description").textContent=g.description||"";$("#modal-player-id").textContent=g.player_id||"未提供";$("#modal-cover").innerHTML=g.cover?`<img src="${safe(g.cover)}" alt="">`:safe(g.name.slice(0,2).toUpperCase());$("#modal-actions").innerHTML=`${g.invite_url?`<a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a>`:""}${g.qrcode?`<button class="button button-quiet" id="show-qr">顯示 QR Code</button>`:""}`;$("#modal-qr-wrap").hidden=true;if(g.qrcode)$("#modal-actions").querySelector("#show-qr").addEventListener("click",()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false});$("#game-modal").classList.add("open")}
