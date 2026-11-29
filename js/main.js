@@ -30,7 +30,12 @@ $("#video-grid").innerHTML=videos.slice(1).map((v,n)=>{const id=youtubeId(v.url)
 function renderProfile(){/* Profile data remains available in content management for future site sections. */}
 function renderAll(){renderGames();renderVideos();renderLogs();renderProfile()}
 function renderLogs(){
+ const disclosure=$("#journal-disclosure"),toggle=$("#journal-toggle");
  const logs=[...(data.logs||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ $("#journal-count").textContent=logs.length?`· ${logs.length} 篇`:"";
+ toggle.hidden=!logs.length;
+ if(!logs.length)disclosure.open=true;
+ disclosure.ontoggle=()=>{toggle.querySelector(".journal-toggle-label").textContent=disclosure.open?"收合遊戲日誌":"查看全部日誌"};
  $("#journal-list").innerHTML=logs.length?logs.map(log=>{
   const images=(log.images||[]).map(src=>'<img src="'+safe(src)+'" alt="遊戲截圖" loading="lazy">').join("");
   const id=youtubeId(log.video_url||"");
