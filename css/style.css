@@ -236,13 +236,14 @@ html{scroll-padding-top:24px}
 
 
 
-/* Consistent 16:9 cover with the info panel overlapping its lower edge.
-   The gradient belongs to the panel, so every source image gets the same transition. */
+/* Compact desktop game detail modal; preserve 16:9 artwork and keep actions visible. */
 .game-modal-card {
   display: flex;
   flex-direction: column;
-  width: min(760px, 100%);
-  overflow: hidden;
+  width: min(620px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .modal-game-cover {
   position: relative;
@@ -266,19 +267,42 @@ html{scroll-padding-top:24px}
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
-  margin-top: -104px;
-  padding: 116px 30px 30px;
+  margin-top: -88px;
+  padding: 98px 24px 22px;
   background: linear-gradient(
     to bottom,
     rgba(20, 23, 32, 0) 0,
-    rgba(20, 23, 32, 0.12) 22px,
-    rgba(20, 23, 32, 0.48) 55px,
-    #141720 104px
+    rgba(20, 23, 32, 0.12) 20px,
+    rgba(20, 23, 32, 0.48) 48px,
+    #141720 88px
   );
+}
+.game-modal-card .modal-content h2 {
+  font-size: 23px;
+  margin: 7px 0;
+}
+.game-modal-card .modal-content p {
+  font-size: 11px;
+  line-height: 1.55;
+  margin: 7px 0;
+}
+.game-modal-card .player-id-row {
+  margin: 12px 0;
+  padding: 8px 10px;
+}
+.game-modal-card .qr-wrap {
+  margin-top: 12px;
+  gap: 12px;
+}
+.game-modal-card .qr-wrap img {
+  width: 82px;
+  height: 82px;
 }
 @media (max-width: 560px) {
   .game-modal-card {
     grid-template-columns: 1fr;
+    width: 100%;
+    max-height: 90vh;
   }
   .modal-game-cover {
     width: 100%;
@@ -287,7 +311,10 @@ html{scroll-padding-top:24px}
     max-height: none;
   }
   .game-modal-card .modal-content {
-    margin-top: -104px;
-    padding: 116px 20px 24px;
+    margin-top: -88px;
+    padding: 98px 20px 22px;
+  }
+  .game-modal-card .modal-content h2 {
+    font-size: 22px;
   }
 }
