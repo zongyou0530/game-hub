@@ -329,3 +329,6 @@ html{scroll-padding-top:24px}
 @media(max-width:560px){.game-card-brand{margin:0 9px;top:-24px}.game-card-brand .game-card-title{max-width:100%;padding:7px 9px;font-size:11px}.game-card-logo{height:48px;max-height:50px;padding:0}.game-card-body{padding-top:34px}}
 
 .game-card-foot{justify-content:flex-end}
+
+#modal-game-title img{display:block;width:auto;max-width:min(100%,320px);max-height:64px;object-fit:contain;filter:drop-shadow(0 3px 8px #0009)}
+@media(max-width:560px){#modal-game-title img{max-width:min(100%,260px);max-height:54px}}
