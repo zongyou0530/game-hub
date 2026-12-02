@@ -26,7 +26,8 @@
     "invite_url": "",
     "qrcode": "",
     "description": "Minecraft Java Edition 我要活下去!",
-    "logo": "assets/logos/2026-12-02T11-00-20-784Z-Minecraft-Logo-2013.png"
+    "logo": "assets/logos/2026-12-02T11-00-20-784Z-Minecraft-Logo-2013.png",
+    "logo_size": 80
   },
   {
     "name": "Pokémon GO",
