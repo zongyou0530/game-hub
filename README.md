@@ -38,6 +38,7 @@
   "description": "我的 Minecraft 生存世界。",
   "cover": "assets/covers/minecraft.jpg",
   "logo": "assets/logos/minecraft.png",
+  "logo_size": 72,
   "qrcode": "",
   "invite_url": ""
 }
