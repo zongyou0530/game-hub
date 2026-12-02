@@ -21,8 +21,9 @@
 3. 修改會先儲存在目前瀏覽器的 localStorage 草稿。
 4. 到「匯入 / 匯出」按「匯出全部資料 JSON」。
 5. 將下載的 `games.json`、`videos.json`、`profile.json` 上傳並覆蓋 Repository 的 `data/` 對應檔案。
-6. 若新增封面或 QR Code，請一併上傳到 `assets/covers/` 或 `assets/qrcodes/`，並在資料中填入相對路徑。
-7. Commit changes，等待 Pages 部署。
+6. 在網站管理介面的遊戲表單可直接上傳封面、Logo 或 QR Code；Logo 為選填，未設定時卡片會顯示遊戲名稱。
+7. 首次啟用 Logo 上傳時，請依 `cloudflare/README.md` 將更新後的 `cloudflare/worker.js` 部署到既有的 `game-hub-api` Worker；之後管理介面即可直接處理 Logo 上傳。
+8. Commit changes，等待 Pages 部署。
 
 ### 方法 B：直接編輯 JSON
 在 GitHub 網頁版開啟 `data/games.json`、`data/videos.json` 或 `data/profile.json`，按鉛筆圖示修改，再 Commit changes。
@@ -36,6 +37,7 @@
   "player_id": "Java Edition",
   "description": "我的 Minecraft 生存世界。",
   "cover": "assets/covers/minecraft.jpg",
+  "logo": "assets/logos/minecraft.png",
   "qrcode": "",
   "invite_url": ""
 }

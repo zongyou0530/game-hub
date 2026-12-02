@@ -136,7 +136,7 @@ export default {
           const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[mime];
           if (!ext || typeof body.content !== "string" || body.content.length > 7_000_000) return json({ error: "Unsupported image or file too large (max 5 MB)" }, 400, headers);
           const folder = String(body.folder || "logs");
-          const folderMap = { logs: "logs", covers: "covers", qrcodes: "qrcodes" };
+          const folderMap = { logs: "logs", covers: "covers", logos: "logos", qrcodes: "qrcodes" };
           if (!Object.prototype.hasOwnProperty.call(folderMap, folder)) return json({ error: "Invalid upload folder" }, 400, headers);
           const original = String(body.name || "image").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-70);
           const stamp = new Date().toISOString().replace(/[:.]/g, "-");
