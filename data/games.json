@@ -20,10 +20,11 @@
     "name": "Minecraft",
     "category": "PC",
     "player_id": "",
-    "cover": "assets/logs/2026-11-24T15-01-13-213Z-minecraft.jpg",
+    "cover": "assets/covers/2026-12-02T11-00-17-588Z--------2026-12-02-185912.png",
     "invite_url": "",
     "qrcode": "",
-    "description": "Minecraft Java Edition 生存世界與遊戲紀錄。"
+    "description": "Minecraft Java Edition 我要活下去!",
+    "logo": "assets/logos/2026-12-02T11-00-20-784Z-Minecraft-Logo-2013.png"
   },
   {
     "name": "Pokémon GO",
