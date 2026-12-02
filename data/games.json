@@ -29,10 +29,11 @@
   {
     "name": "Pokémon GO",
     "player_id": "476377462727",
-    "cover": "assets/logs/2026-11-30T05-48-28-475Z-IMG_5964.jpg",
+    "cover": "assets/covers/2026-12-02T11-03-34-020Z-487f3ecf8aa7e5f706a1f73bc1e0e1d5.jpg",
     "invite_url": "",
     "qrcode": "assets/logs/2026-11-25T03-34-25-564Z-IMG_5857.jpg",
-    "description": ""
+    "description": "",
+    "logo": "assets/logos/2026-12-02T11-03-36-421Z-Pokemon_Go.svg.webp"
   },
   {
     "name": "Brawl Stars",
