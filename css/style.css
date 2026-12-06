@@ -335,7 +335,7 @@ html{scroll-padding-top:24px}
 
 
 /* React Bits SpecularButton — return to the personal homepage. */
-#personal-home-root { flex:0 0 auto; display:flex; align-items:center; }
+#personal-home-root { position:fixed; z-index:90; left:max(20px,env(safe-area-inset-left)); bottom:max(20px,env(safe-area-inset-bottom)); display:flex; align-items:center; }
 .personal-home-button {
   width:42px; height:42px; min-width:42px; padding:0 !important;
   border-radius:50% !important; color:#f5f7fa;
