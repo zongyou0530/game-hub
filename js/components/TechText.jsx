@@ -1,3 +1,9 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+import './TechText.css';
+
 const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const FALLOFF_STEPS = 8;
 const SPRING = 320;
@@ -992,17 +998,8 @@ const TechText = ({
   return (
     <div ref={containerRef} className={`tech-text ${className}`.trim()} style={style} role="img" aria-label={text}>
       <canvas ref={canvasRef} className="tech-text-canvas" />
-      container.removeEventListener('pointerdown', onDown);
-      container.removeEventListener('pointerup', onUp);
-      container.removeEventListener('pointercancel', onUp);
-      container.removeEventListener('pointerleave', onLeave);
-      canvas.removeEventListener('contextrestored', invalidateLayout);
-    };
-  }, []);
-
-  return (
-    <div ref={containerRef} className={`tech-text ${className}`.trim()} style={style} role="img" aria-label={text}>
-      <canvas ref={canvasRef} className="tech-text-canvas" />
     </div>
   );
 };
+
+export default TechText;
