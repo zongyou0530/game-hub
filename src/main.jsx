@@ -205,7 +205,7 @@ if (heroPattern) {
 if (heroTitle) {
   createRoot(heroTitle).render(
     <ParticleText
-      text="遊戲庫"
+      text="Game Hub"
       particleSize={2}
       density={3}
       color="#e8f1ff"
