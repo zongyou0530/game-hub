@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@source "../index.html";
+@source "./";
+
+:root {
+  color-scheme: dark;
+}
+
+[data-glass-host][data-glass-ready][data-glass-tone="dark"] {
+  color: #f5f8ff !important;
+}
+
+[data-glass-host][data-glass-ready][data-glass-tone="light"] {
+  color: #101318 !important;
+}
+
+.search-box[data-glass-host] {
+  isolation: isolate;
+}
+
+.search-box[data-glass-host] > canvas {
+  border-radius: inherit;
+}
+
+.gh-glass-button {
+  min-width: 0;
+  letter-spacing: .01em;
+  transition: filter .25s ease, transform .25s ease;
+}
+
+.gh-glass-button:hover {
+  filter: brightness(1.12);
+}
+
+.gh-glass-button:focus-visible {
+  outline: 2px solid rgba(177, 210, 255, .85);
+  outline-offset: 3px;
+}
+
+.personal-home-button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+
+.admin-trigger {
+  min-height: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-glass-button {
+    transition: none;
+  }
+}
