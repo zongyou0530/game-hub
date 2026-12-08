@@ -48,12 +48,16 @@ function fitGameCardLogos(){
    const boxW=Math.max(1,maxX-minX+1),boxH=Math.max(1,maxY-minY+1);
    const frameW=Math.max(1,frame.clientWidth),frameH=Math.max(1,frame.clientHeight);
    const scale=Math.min((frameH-8)/boxH,(frameW-8)/boxW);
-   const x=(frameW-boxW*scale)/2-minX*scale;
-   const y=(frameH-boxH*scale)/2-minY*scale;
+   const adjustX=Number.parseFloat(frame.style.getPropertyValue("--game-logo-x"))||0;
+   const adjustY=Number.parseFloat(frame.style.getPropertyValue("--game-logo-y"))||0;
+   const x=(frameW-boxW*scale)/2-minX*scale+adjustX;
+   const y=(frameH-boxH*scale)/2-minY*scale+adjustY;
    img.style.width=(w*scale)+"px";img.style.height=(h*scale)+"px";
    img.style.transform="translate("+x+"px,"+y+"px)";
   };
   if(img.complete)fit();else img.addEventListener("load",fit,{once:true});
+  if("ResizeObserver" in window){const observer=new ResizeObserver(fit);observer.observe(frame);}
+
  });
 }
 function renderGames(){
