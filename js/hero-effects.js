@@ -35,16 +35,16 @@ const mount = (root, Component, props) => {
     await waitForRuntime();
 
     try {
-      const TechText = await compileComponent("./js/components/TechText.jsx?v=20261208-07", "TechText");
+      const TechText = await compileComponent("./js/components/TechText.jsx?v=20261208-08", "TechText");
       mount(titleRoot, TechText, {
         text: "遊戲庫",
         fontFamily: "'Noto Sans TC',sans-serif",
         fontWeight: 800,
         fontSize: 142,
-        letterSpacing: 0.025,
+        letterSpacing: 0.10,
         color: "#eeeeee",
         accentColor: "#ffffff",
-        align: "left",
+        align: "center",
         reach: 220,
         softness: 0.72,
         dashLength: 5,
@@ -72,7 +72,7 @@ const mount = (root, Component, props) => {
     }
 
     try {
-      const GradientASCII = await compileComponent("./js/components/GradientASCII.jsx?v=20261208-07", "GradientASCII");
+      const GradientASCII = await compileComponent("./js/components/GradientASCII.jsx?v=20261208-08", "GradientASCII");
       mount(backgroundRoot, GradientASCII, {
         colors: ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"],
         shape: "horizon",
