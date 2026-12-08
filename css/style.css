@@ -1161,6 +1161,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 
 /* FIX 2026.12.08 — keep alpha-trimmed logos fully visible */
 .game-card-logo-frame{
+  height:min(var(--game-logo-frame-height,52px),64px)!important;
   overflow:visible!important;
   contain:none!important;
 }
@@ -1171,5 +1172,5 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 }
 .game-card-content{overflow:visible!important}
 @media(max-width:560px){
-  .game-card-logo-frame{overflow:visible!important}
+  .game-card-logo-frame{height:min(var(--game-logo-frame-height,42px),42px)!important;overflow:visible!important}
 }
