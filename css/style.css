@@ -796,3 +796,15 @@ body:after{
     box-shadow:none;
   }
 }
+
+
+/* 2026-12-08 · Visible build identifier for deployment verification */
+.site-build{
+  width:100%;
+  padding:22px 16px max(24px,env(safe-area-inset-bottom));
+  color:rgba(205,216,233,.42);
+  font:500 9px/1.5 Inter,ui-monospace,monospace;
+  letter-spacing:.2em;
+  text-align:center;
+  user-select:text;
+}
