@@ -1,14 +1,14 @@
 const waitForRuntime = async () => {
   const started = Date.now();
   while ((!window.React || !window.ReactDOM || !window.Babel) && Date.now() - started < 15000) {
-    await new Promise(resolve => setTimeout(resolve, 30));
+    await new Promise(resolve => setTimeout(resolve, 50));
   }
   if (!window.React || !window.ReactDOM || !window.Babel) {
     throw new Error("React / ReactDOM / Babel runtime did not become available");
   }
 };
 
-const compileComponent = async (path, name, hooks, ogl = null) => {
+const compileComponent = async (path, name) => {
   const response = await fetch(path, { cache: "no-cache" });
   if (!response.ok) throw new Error("Unable to load " + name + " source (" + response.status + ")");
   let source = await response.text();
@@ -17,11 +17,8 @@ const compileComponent = async (path, name, hooks, ogl = null) => {
     .replace(/^\s*import\s+[^;]+;\s*$/gm, "")
     .replace(new RegExp("export default " + name + ";?"), "");
   const compiled = window.Babel.transform(source, { presets: ["react"], sourceType: "script" }).code;
-  const oglBindings = ogl
-    ? "const {Renderer,Program,Mesh,Triangle,RenderTarget,Texture}=OGL;\n"
-    : "";
-  const executable = "const {" + hooks.join(",") + "}=React;\n" + oglBindings + compiled + "\nreturn " + name + ";";
-  return new Function("React", "OGL", executable)(window.React, ogl || {});
+  const executable = "const {useEffect,useRef}=React;\n" + compiled + "\nreturn " + name + ";";
+  return new Function("React", executable)(window.React);
 };
 
 const mount = (root, Component, props) => {
@@ -32,80 +29,79 @@ const mount = (root, Component, props) => {
 };
 
 (async () => {
+  const titleRoot = document.getElementById("hero-title-root");
+  const backgroundRoot = document.getElementById("hero-pattern-root");
   try {
     await waitForRuntime();
-  } catch (error) {
-    console.error("Hero effects runtime failed:", error);
-    return;
-  }
 
-  try {
-    const TechText = await compileComponent("./js/components/TechText.jsx", "TechText", ["useEffect", "useRef"]);
-    mount(document.getElementById("hero-title-root"), TechText, {
-      text: "遊戲庫",
-      fontFamily: "'Space Grotesk','Noto Sans TC',sans-serif",
-      fontWeight: 800,
-      fontSize: 156,
-      letterSpacing: -0.055,
-      color: "#f5f5f5",
-      accentColor: "#ffffff",
-      align: "left",
-      reach: 220,
-      softness: 0.86,
-      dashLength: 7,
-      dashGap: 2,
-      strokeWidth: 2.2,
-      lineStyle: "solid",
-      reveal: "area",
-      specks: 0,
-      selection: false,
-      labels: false,
-      draggable: false,
-      bounce: 0.24,
-      sweep: true,
-      speed: 0.52,
-      clickKick: true,
-      intro: "none",
-      guides: false
-    });
-    console.info("Tech Text mounted");
-  } catch (error) {
-    console.error("Tech Text failed to load:", error);
-  }
+    try {
+      const TechText = await compileComponent("./js/components/TechText.jsx?v=20261208-05", "TechText");
+      mount(titleRoot, TechText, {
+        text: "遊戲庫",
+        fontFamily: "'Noto Sans TC',sans-serif",
+        fontWeight: 800,
+        fontSize: 142,
+        letterSpacing: -0.055,
+        color: "#eeeeee",
+        accentColor: "#ffffff",
+        align: "left",
+        reach: 220,
+        softness: 0.72,
+        dashLength: 5,
+        dashGap: 2,
+        strokeWidth: 1.8,
+        lineStyle: "dashed",
+        reveal: "area",
+        specks: 0,
+        selection: false,
+        labels: false,
+        draggable: false,
+        bounce: 0.28,
+        sweep: true,
+        speed: 0.85,
+        clickKick: true,
+        intro: "none",
+        guides: false
+      });
+      console.info("[Game Hub] React Bits Tech Text mounted");
+    } catch (error) {
+      console.error("[Game Hub] Tech Text failed:", error);
+      if (titleRoot && !titleRoot.querySelector("h2")) {
+        titleRoot.innerHTML = "<h2>遊戲庫</h2>";
+      }
+    }
 
-  try {
-    const OGL = await import("https://esm.sh/ogl@1.0.11");
-    const PatternWaves = await compileComponent(
-      "./js/components/PatternWaves.jsx",
-      "PatternWaves",
-      ["useEffect", "useMemo", "useRef"],
-      OGL
-    );
-    mount(document.getElementById("hero-pattern-root"), PatternWaves, {
-      preset: "silk",
-      pattern: "line",
-      wave: "silk",
-      spacing: 24,
-      markSize: 0.3,
-      depth: 0.34,
-      light: 0,
-      shine: 0.22,
-      contrast: 0.75,
-      speed: 0.13,
-      scale: 1,
-      direction: 20,
-      color: "#bdbdbd",
-      backgroundColor: "rgba(0,0,0,0)",
-      opacity: 0.24,
-      fade: "edges",
-      fadeSize: 0.48,
-      interactive: false,
-      cursorSize: 72,
-      cursorStrength: 0,
-      intro: true
-    });
-    console.info("Pattern Waves mounted");
+    try {
+      const GradientASCII = await compileComponent("./js/components/GradientASCII.jsx?v=20261208-05", "GradientASCII");
+      mount(backgroundRoot, GradientASCII, {
+        colors: ["#242424", "#555555", "#a0a0a0", "#eeeeee"],
+        shape: "horizon",
+        characters: " .:-=+*#%@",
+        cellSize: 17,
+        density: 0.78,
+        glyphOpacity: 0.72,
+        glow: 0.16,
+        depthOfField: 0.18,
+        flicker: 0.12,
+        softness: 0.68,
+        scale: 1.05,
+        flow: 0.3,
+        speed: 0.32,
+        gradientOpacity: 0.58,
+        grain: 0.035,
+        variation: 0.12,
+        mouseInteraction: true,
+        scrambleRadius: 0.12,
+        clickEffect: "wave",
+        intro: true,
+        lightMode: false,
+        fontFamily: "'JetBrains Mono',ui-monospace,monospace"
+      });
+      console.info("[Game Hub] React Bits Gradient ASCII mounted");
+    } catch (error) {
+      console.error("[Game Hub] Gradient ASCII failed:", error);
+    }
   } catch (error) {
-    console.error("Pattern Waves failed to load:", error);
+    console.error("[Game Hub] Hero effects runtime failed:", error);
   }
 })();
