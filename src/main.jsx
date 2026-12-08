@@ -89,10 +89,12 @@ function AdminButton() {
       tint={0.17}
       size="md"
       pull
-      className="gh-glass-button admin-trigger"
+      className="gh-glass-button admin-trigger" aria-label="管理內容"
     >
-      <span className="admin-dot" />
-      管理內容
+      <span className="admin-trigger-content">
+        <span className="admin-dot" />
+        <span>管理內容</span>
+      </span>
     </GlassButton>
   );
 }
