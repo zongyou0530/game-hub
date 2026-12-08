@@ -27,9 +27,37 @@ function preloadGameQrs(){const load=()=>data.games.forEach(g=>{if(g.qrcode)prel
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:""}catch{return""}}
 async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];renderAll();preloadGameQrs()}
 async function saveDraft(){renderAll();preloadGameQrs();$("#admin-status").textContent="正在建立 GitHub 備份並發布資料…";try{await api("/api/data",{method:"PUT",body:JSON.stringify(data)});$("#admin-status").textContent="雲端發布成功：已先備份 GitHub 舊資料，再更新正式資料。";toast("雲端資料已發布")}catch(e){$("#admin-status").textContent="雲端發布失敗：本次變更尚未同步，請勿重新整理；請檢查登入或 API 設定後重試。"+e.message;toast("發布失敗，請勿重新整理頁面")}}
-function renderGames(){const q=$("#game-search").value.trim().toLowerCase();const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));if($("#game-count"))$("#game-count").textContent=String(data.games.length).padStart(2,"0");if($("#stat-games"))$("#stat-games").textContent=String(data.games.length).padStart(2,"0");$("#game-grid").innerHTML=games.length?games.map(g=>{const i=data.games.indexOf(g);const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)));const brandSize=g.logo?logoSize:38;const brand=g.logo?`<img class="game-card-logo" style="--game-logo-size:${logoSize}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)} logo" loading="lazy">`:`<span class="game-card-title">${safe(g.name)}</span>`;return `<article class="game-card" style="--game-logo-size:${brandSize}px" data-game="${i}" tabindex="0"><div class="game-cover">${g.cover?`<img src="${safe(assetPath(g.cover))}" alt="">`:`<span class="cover-fallback">${safe(g.name.slice(0,2).toUpperCase())}</span>`}</div><div class="game-card-brand">${brand}</div><div class="game-card-body"><div class="game-card-desc">${safe(g.description||"查看遊戲資訊與好友邀請。")}</div><div class="game-card-foot"><span class="card-arrow">↗</span></div></div></article>`}).join(""):`<div class="empty-state">找不到符合條件的遊戲。</div>`;$$(".game-card").forEach(el=>{el.addEventListener("click",()=>openGame(+el.dataset.game));el.addEventListener("keydown",e=>{if(e.key==="Enter")openGame(+el.dataset.game)})})}
-function renderVideos(){const videos=data.videos;if($("#stat-videos"))$("#stat-videos").textContent=String(videos.length).padStart(2,"0");const featured=videos[0];const featuredId=featured?youtubeId(featured.url):"";if(!featured){$("#video-feature").innerHTML=`<div class="video-player-placeholder"><span class="play-symbol">▶</span><span>NO VIDEO YET</span></div><div class="video-feature-info"><div class="eyebrow">FEATURED VIDEO</div><h3>尚未新增影片</h3><p>可以從管理內容新增 YouTube 影片。</p></div>`}else{$("#video-feature").innerHTML=`<div class="video-player-placeholder" data-video="0">${featuredId?`<img class="featured-thumb" src="https://img.youtube.com/vi/${safe(featuredId)}/hqdefault.jpg" alt="${safe(featured.title)} 封面" onerror="this.style.display=\'none\'">`:""}<span class="play-symbol">▶</span><span>PLAY FEATURED VIDEO</span></div><div class="video-feature-info"><div class="eyebrow">FEATURED VIDEO · ${safe(featured.category||"VIDEO")}</div><h3>${safe(featured.title)}</h3><p>${safe(featured.description||"點擊播放影片，或開啟 YouTube。")}</p><button class="button button-primary" id="featured-play">立即播放 ↗</button></div>`;$("#video-feature").querySelector(".video-player-placeholder").addEventListener("click",()=>openVideo(0));$("#featured-play").addEventListener("click",()=>openVideo(0))}
-$("#video-grid").innerHTML=videos.slice(1).map((v,n)=>{const id=youtubeId(v.url);return `<article class="video-card" data-video="${n+1}"><div class="video-thumb">${id?`<img src="https://img.youtube.com/vi/${safe(id)}/hqdefault.jpg" alt="">`:""}</div><div class="video-card-info"><strong>${safe(v.title)}</strong><span>${safe(v.category||"影片")} · 點擊播放</span></div></article>`}).join("");$$(".video-card").forEach(el=>el.addEventListener("click",()=>openVideo(+el.dataset.video)))}
+function renderGames(){
+ const q=$("#game-search").value.trim().toLowerCase();
+ const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
+ $("#game-grid").innerHTML=games.length?games.map(g=>{
+  const i=data.games.indexOf(g);
+  const logo=g.logo?'<img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy">':'<span class="game-card-title">'+safe(g.name)+'</span>';
+  const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
+  return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
+ }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
+ $(".game-card").forEach(el=>{
+  el.addEventListener("click",()=>openGame(+el.dataset.game));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game)}});
+  el.addEventListener("pointermove",e=>{
+   if(e.pointerType!=="mouse")return;
+   const r=el.getBoundingClientRect();
+   el.style.setProperty("--spotlight-x",(e.clientX-r.left)+"px");
+   el.style.setProperty("--spotlight-y",(e.clientY-r.top)+"px");
+  });
+ });
+}
+function renderVideos(){
+ const list=$("#game-video-list");
+ if(!list)return;
+ const videos=data.videos||[];
+ list.innerHTML=videos.length?videos.map((v,i)=>{
+  const id=youtubeId(v.url);
+  const thumb=id?'<img src="https://img.youtube.com/vi/'+safe(id)+'/hqdefault.jpg" alt="" loading="lazy">':'';
+  return '<button class="game-video-card" type="button" data-video="'+i+'"><span class="game-video-thumb">'+thumb+'<span class="game-video-play">▶</span></span><span class="game-video-copy"><strong>'+safe(v.title)+'</strong><small>'+safe(v.category||"遊戲影片")+'</small></span></button>';
+ }).join(""):'<div class="empty-state">目前還沒有影片。</div>';
+ $(".game-video-card").forEach(el=>el.addEventListener("click",()=>openVideo(+el.dataset.video)));
+}
 function renderProfile(){/* Profile data remains available in content management for future site sections. */}
 function renderAll(){renderGames();renderVideos();renderLogs();renderProfile()}
 function renderLogs(){
@@ -46,7 +74,28 @@ function renderLogs(){
   return '<article class="journal-entry"><div class="journal-copy"><div class="journal-date">'+safe(log.date||"")+'</div><h3>'+safe(log.title||"未命名進度")+(index===0?'<span class="journal-new-badge">NEW</span>':"")+'</h3><p>'+safe(log.content||"").replace(/\n/g,"<br>")+'</p>'+(images?'<div class="journal-images">'+images+'</div>':"")+'</div>'+video+'</article>';
  }).join(""):'<div class="empty-state">目前還沒有遊戲日誌。登入管理介面，新增今天的遊玩進度吧。</div>';
 }
-function openGame(i){const g=data.games[i];if(!g)return;activeGame=g;if(g.qrcode)preloadQrImage(g.qrcode);$("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);$("#modal-game-title").setAttribute("aria-label",g.name);$("#modal-description").textContent=g.description||"";$("#modal-player-id").textContent=g.player_id||"未提供";$("#modal-cover").innerHTML=g.cover?`<img src="${safe(g.cover)}" alt="">`:safe(g.name.slice(0,2).toUpperCase());$("#modal-actions").innerHTML=`${g.invite_url?`<a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a>`:""}${g.qrcode?`<button class="button button-quiet" id="show-qr">顯示 QR Code</button>`:""}`;$("#modal-qr-wrap").hidden=true;if(g.qrcode)$("#modal-actions").querySelector("#show-qr").addEventListener("click",()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false});$("#game-modal").classList.add("open")}
+function setGameTab(tab){
+ $(".game-detail-tab").forEach(b=>b.classList.toggle("active",b.dataset.gameTab===tab));
+ $(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
+}
+function openGame(i){
+ const g=data.games[i];if(!g)return;activeGame=g;
+ if(g.qrcode)preloadQrImage(g.qrcode);
+ $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
+ $("#modal-game-title").setAttribute("aria-label",g.name);
+ $("#modal-description").textContent=g.description||"";
+ $("#modal-player-id").textContent=g.player_id||"未提供";
+ $("#modal-cover").innerHTML=(g.cover?`<img src="${safe(assetPath(g.cover))}" alt="">`:`<span class="modal-cover-fallback">${safe(g.name)}</span>`)+ '<div class="modal-cover-shade"></div>';
+ $("#modal-actions").innerHTML=`${g.invite_url?`<a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a>`:""}${g.qrcode?`<button class="button button-quiet" id="show-qr">顯示 QR Code</button>`:""}`;
+ $("#modal-qr-wrap").hidden=true;
+ if(g.qrcode)$("#modal-actions").querySelector("#show-qr").addEventListener("click",()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false});
+ const hasMinecraftContent=/minecraft/i.test(g.name);
+ $('[data-game-tab="journal"]').hidden=!hasMinecraftContent;
+ $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
+ setGameTab("info");
+ $("#game-modal").classList.add("open");
+}
+$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;$("#video-modal").classList.add("open")}
 function closeModal(id){$("#"+id).classList.remove("open");if(id==="video-modal")$("#embed-frame").innerHTML=""}
 $$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
