@@ -28,7 +28,7 @@ function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.b
 async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];renderAll();preloadGameQrs()}
 async function saveDraft(){renderAll();preloadGameQrs();$("#admin-status").textContent="正在建立 GitHub 備份並發布資料…";try{await api("/api/data",{method:"PUT",body:JSON.stringify(data)});$("#admin-status").textContent="雲端發布成功：已先備份 GitHub 舊資料，再更新正式資料。";toast("雲端資料已發布")}catch(e){$("#admin-status").textContent="雲端發布失敗：本次變更尚未同步，請勿重新整理；請檢查登入或 API 設定後重試。"+e.message;toast("發布失敗，請勿重新整理頁面")}}
 function fitGameCardLogos(){
- $(".game-card-logo-frame").forEach(frame=>{
+ $$(".game-card-logo-frame").forEach(frame=>{
   const img=frame.querySelector("img");
   if(!img)return;
   const fit=()=>{
@@ -73,7 +73,7 @@ function renderGames(){
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
  fitGameCardLogos();
- $(".game-card").forEach(el=>{
+ $$(".game-card").forEach(el=>{
   el.addEventListener("click",()=>openGame(+el.dataset.game));
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game)}});
   el.addEventListener("pointermove",e=>{
