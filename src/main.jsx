@@ -75,6 +75,10 @@ function AdminButton() {
       id="admin-open"
       size="md"
       radius={14}
+      blur={2}
+      thickness={0.85}
+      glow={0.45}
+      idleIntensity={0.2}
       tintOpacity={0.035}
       className="gh-glass-button admin-trigger"
       aria-label="管理內容"
