@@ -26,6 +26,9 @@ function mountGameHubGlassButton(element, props = {}) {
     lineColor = "#dcecff",
     textColor = "#f5f8ff",
     intensity = 1.1,
+    thickness = 0.85,
+    glow = 0.45,
+    idleIntensity = 0.2,
     ...buttonProps
   } = props;
   root.render(
@@ -38,6 +41,9 @@ function mountGameHubGlassButton(element, props = {}) {
       lineColor={lineColor}
       textColor={textColor}
       intensity={intensity}
+      thickness={thickness}
+      glow={glow}
+      idleIntensity={idleIntensity}
       className={"gh-glass-button " + className}
       onClick={onClick}
       {...buttonProps}
@@ -54,6 +60,9 @@ function HomeButton() {
       size="md"
       radius={14}
       blur={2}
+      thickness={0.85}
+      glow={0.45}
+      idleIntensity={0.2}
       tintOpacity={0.035}
       className="gh-glass-button personal-home-button"
       aria-label="回到首頁"
