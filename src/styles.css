@@ -260,16 +260,16 @@ body, body *:not(svg):not(path):not(canvas) {
 }
 
 
-/* BUILD 2026.12.08-16 — quiet, lightly frosted glass instead of a strong glass sheen. */
+/* Liquid Glass Button: keep the official WebGL material in control.
+   Do not paint a second CSS glass layer over the canvas. */
 .gh-glass-button{
-  --glass-tint:rgba(225,238,255,.035);
-  background:rgba(225,238,255,.035)!important;
-  border-color:rgba(225,238,255,.12)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 5px 18px rgba(0,0,0,.16)!important;
-  -webkit-backdrop-filter:blur(6px)!important;
-  backdrop-filter:blur(6px)!important;
+  min-width:0;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.24)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
 }
-.gh-glass-button:hover{background:rgba(225,238,255,.055)!important;border-color:rgba(225,238,255,.18)!important}
+.gh-glass-button:hover{filter:brightness(1.08)}
 
 
 /* BUILD 2026.12.08-17 — align the blue-to-black transition with the search field; keep the library clear. */
