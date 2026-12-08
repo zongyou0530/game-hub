@@ -41,7 +41,7 @@ const mount = (root, Component, props) => {
         fontFamily: "'Noto Sans TC',sans-serif",
         fontWeight: 800,
         fontSize: 142,
-        letterSpacing: -0.055,
+        letterSpacing: 0.025,
         color: "#eeeeee",
         accentColor: "#ffffff",
         align: "left",
