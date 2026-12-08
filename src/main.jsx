@@ -1,5 +1,6 @@
 import React from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, createPortal } from "react-dom/client";
+import { GlassLayer, GlassStyles } from "./components/liquid-glass/glass-layer";
 import SpecularButton from "./components/specular-button/SpecularButton";
 import ParticleText from "../js/components/ParticleText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
@@ -83,6 +84,23 @@ function AdminButton() {
       </span>
     </SpecularButton>
   );
+}
+
+function SearchGlass() {
+  const [host, setHost] = React.useState(null);
+  React.useLayoutEffect(() => {
+    const element = document.querySelector(".search-box");
+    if (element) {
+      element.setAttribute("data-glass-host", "");
+      setHost(element);
+    }
+    return () => element?.removeAttribute("data-glass-host");
+  }, []);
+  React.useLayoutEffect(() => {
+    const canvas = host?.querySelector(":scope > canvas");
+    if (canvas && host.firstChild !== canvas) host.insertBefore(canvas, host.firstChild);
+  }, [host]);
+  return <>{host && createPortal(<GlassLayer material="clear" tint={0} blur={10} pull={false} live />, host)}<GlassStyles /></>;
 }
 
 function App() {
