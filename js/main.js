@@ -68,7 +68,7 @@ function renderGames(){
   const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||52)));
   const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
   const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
-  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
+  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-frame-height:'+Math.min(64,logoSize)+'px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
   const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
