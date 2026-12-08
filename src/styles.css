@@ -143,3 +143,85 @@
     ) !important;
   }
 }
+
+
+/* BUILD 2026.12.08-14 — Zen Maru Gothic, adjustable card logos, fixed corner controls. */
+:root { --font: "Zen Maru Gothic", "Noto Sans TC", sans-serif; }
+body, body *:not(svg):not(path):not(canvas) {
+  font-family: "Zen Maru Gothic", "Noto Sans TC", sans-serif !important;
+}
+
+/* Fixed corner actions stay above page content but below modal backdrops. */
+#personal-home-root, #admin-open-root {
+  position: fixed !important;
+  top: auto !important;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 45 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: max-content !important;
+  height: 46px !important;
+  margin: 0 !important;
+  pointer-events: auto !important;
+}
+#personal-home-root { left: 18px !important; right: auto !important; }
+#admin-open-root { right: 18px !important; left: auto !important; }
+#personal-home-root .gh-glass-button, #admin-open-root .gh-glass-button {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  margin: 0 !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+#personal-home-root .personal-home-button {
+  width: 46px !important; height: 46px !important; min-height: 46px !important; padding: 0 !important;
+}
+#admin-open-root .admin-trigger { height: 46px !important; min-height: 46px !important; padding: 0 18px !important; }
+@media (max-width: 640px) {
+  #personal-home-root, #admin-open-root {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    height: 44px !important;
+  }
+  #personal-home-root { left: 14px !important; }
+  #admin-open-root { right: 14px !important; }
+  #personal-home-root .personal-home-button { width: 44px !important; height: 44px !important; min-height: 44px !important; }
+  #admin-open-root .admin-trigger { height: 44px !important; min-height: 44px !important; }
+}
+
+/* Per-game logo size and position offsets. */
+.game-card-logo {
+  max-height: var(--game-logo-size, 52px) !important;
+  transform: translate(var(--game-logo-x, 0px), var(--game-logo-y, 0px));
+  transform-origin: center;
+  transition: transform .22s ease, max-height .22s ease;
+}
+
+/* Live logo preview in the game editor. */
+.logo-adjust-preview {
+  display: flex; flex-direction: column; gap: 9px; padding: 12px;
+  border: 1px solid rgba(225,239,255,.14); border-radius: 12px;
+  background: rgba(0,0,0,.24);
+}
+.logo-adjust-preview-label { color: #9ba8bb; font-size: 9px; letter-spacing: .16em; }
+.logo-adjust-preview-stage {
+  position: relative; display: grid; place-items: center; min-height: 118px;
+  overflow: hidden; border: 1px solid rgba(225,239,255,.1); border-radius: 9px;
+  background: linear-gradient(180deg,rgba(255,255,255,.025),transparent),
+    repeating-linear-gradient(0deg,transparent 0 19px,rgba(255,255,255,.035) 20px),
+    repeating-linear-gradient(90deg,transparent 0 19px,rgba(255,255,255,.035) 20px),#090c12;
+}
+.logo-adjust-preview-stage img {
+  max-width: 72%; max-height: 100px; height: var(--preview-logo-size,52px);
+  object-fit: contain;
+  transform: translate(var(--preview-logo-x,0px),var(--preview-logo-y,0px));
+  filter: drop-shadow(0 3px 12px rgba(0,0,0,.8));
+}
+.logo-adjust-preview-stage #g-logo-preview-empty { color: rgba(220,230,245,.28); font-size: 10px; letter-spacing: .18em; }
+.logo-adjust-preview > small { color: #9ba8bb; font-size: 10px; }
+.logo-adjust-preview > small strong { color: #eaf2ff; }
+#game-form input[type="range"] { width: 100%; padding: 0; accent-color: #d9e8ff; background: transparent; }
+@media (max-width: 640px) {
+  .game-card-logo { max-height: min(var(--game-logo-size,52px),44px) !important; }
+  .logo-adjust-preview-stage { min-height: 104px; }
+}
