@@ -229,3 +229,16 @@ body, body *:not(svg):not(path):not(canvas) {
 
 /* Keep fixed corner controls above the game grid, but let modal layers cover them. */
 .utility-row { z-index: 45 !important; }
+
+
+/* BUILD 2026.12.08-15 — fade the blue atmosphere out before the search field. */
+.hero-pattern-layer{
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 2%,rgba(0,0,0,.78) 8%,rgba(0,0,0,.34) 14%,rgba(0,0,0,.08) 19%,transparent 23%)!important;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 2%,rgba(0,0,0,.78) 8%,rgba(0,0,0,.34) 14%,rgba(0,0,0,.08) 19%,transparent 23%)!important;
+}
+@media(max-width:640px){
+  .hero-pattern-layer{
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 2%,rgba(0,0,0,.74) 7%,rgba(0,0,0,.28) 13%,rgba(0,0,0,.05) 18%,transparent 21%)!important;
+    mask-image:linear-gradient(to bottom,#000 0%,#000 2%,rgba(0,0,0,.74) 7%,rgba(0,0,0,.28) 13%,rgba(0,0,0,.05) 18%,transparent 21%)!important;
+  }
+}
