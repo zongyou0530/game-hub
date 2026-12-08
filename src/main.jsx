@@ -90,67 +90,6 @@ function AdminButton() {
   );
 }
 
-function HeroEffects() {
-  return (
-    <>
-      <div className="hero-pattern-layer" id="hero-pattern-root" aria-hidden="true">
-        <GradientASCII
-          colors={["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"]}
-          shape="horizon"
-          characters=" =+xX0S8#@"
-          cellSize={18}
-          density={0.8}
-          glyphOpacity={0.85}
-          glow={0.2}
-          depthOfField={0}
-          flicker={0.2}
-          softness={0.5}
-          scale={1}
-          flow={0.5}
-          speed={1}
-          gradientOpacity={0.9}
-          grain={0.08}
-          variation={0}
-          mouseInteraction
-          scrambleRadius={0.12}
-          clickEffect="wave"
-          intro
-          lightMode={false}
-          fontFamily="'JetBrains Mono',ui-monospace,monospace"
-        />
-      </div>
-      <div className="hero-title-root" id="hero-title-root">
-        <TechText
-          text="遊戲庫"
-          fontFamily="'Noto Sans TC',sans-serif"
-          fontWeight={800}
-          fontSize={142}
-          letterSpacing={0.10}
-          color="#eeeeee"
-          accentColor="#ffffff"
-          align="center"
-          reach={220}
-          softness={0.72}
-          dashLength={5}
-          dashGap={2}
-          strokeWidth={1.8}
-          lineStyle="dashed"
-          reveal="area"
-          specks={0}
-          selection={false}
-          labels={false}
-          draggable={false}
-          bounce={0.28}
-          sweep
-          speed={0.85}
-          clickKick
-          intro="none"
-          guides={false}
-        />
-      </div>
-    </>
-  );
-}
 
 function GlassMounts() {
   const [, forceScan] = React.useReducer((n) => n + 1, 0);
@@ -224,21 +163,64 @@ createRoot(appRoot).render(<App />);
 
 const heroPattern = document.getElementById("hero-pattern-root");
 const heroTitle = document.getElementById("hero-title-root");
-if (heroPattern && heroTitle) {
-  // The React Bits components are mounted by this same React 19 runtime.
-  const heroRoot = createRoot(heroPattern.parentElement);
-  heroRoot.render(
-    <section className="library-hero" aria-label="遊戲庫">
-      <HeroEffects />
-      <div className="hero-content">
-        <div className="hero-kicker">@zongyooou</div>
-        <div className="hero-tools">
-          <label className="search-box">
-            <span>⌕</span>
-            <input id="game-search" type="search" placeholder="搜尋遊戲..." aria-label="搜尋遊戲" />
-          </label>
-        </div>
-      </div>
-    </section>
+
+if (heroPattern) {
+  createRoot(heroPattern).render(
+    <GradientASCII
+      colors={["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"]}
+      shape="horizon"
+      characters=" =+xX0S8#@"
+      cellSize={18}
+      density={0.8}
+      glyphOpacity={0.85}
+      glow={0.2}
+      depthOfField={0}
+      flicker={0.2}
+      softness={0.5}
+      scale={1}
+      flow={0.5}
+      speed={1}
+      gradientOpacity={0.9}
+      grain={0.08}
+      variation={0}
+      mouseInteraction
+      scrambleRadius={0.12}
+      clickEffect="wave"
+      intro
+      lightMode={false}
+      fontFamily="'JetBrains Mono',ui-monospace,monospace"
+    />
+  );
+}
+
+if (heroTitle) {
+  createRoot(heroTitle).render(
+    <TechText
+      text="遊戲庫"
+      fontFamily="'Noto Sans TC',sans-serif"
+      fontWeight={800}
+      fontSize={142}
+      letterSpacing={0.10}
+      color="#eeeeee"
+      accentColor="#ffffff"
+      align="center"
+      reach={220}
+      softness={0.72}
+      dashLength={5}
+      dashGap={2}
+      strokeWidth={1.8}
+      lineStyle="dashed"
+      reveal="area"
+      specks={0}
+      selection={false}
+      labels={false}
+      draggable={false}
+      bounce={0.28}
+      sweep
+      speed={0.85}
+      clickKick
+      intro="none"
+      guides={false}
+    />
   );
 }
