@@ -32,7 +32,14 @@ function mountGlassButton(element, props = {}) {
     className = "",
     size = "md",
     onClick,
-    ...rest
+    radius,
+    blur,
+    tintOpacity,
+    baseColor,
+    lineColor,
+    textColor,
+    intensity,
+    ...buttonProps
   } = props;
 
   root.render(
@@ -43,7 +50,7 @@ function mountGlassButton(element, props = {}) {
       size={["sm", "md", "lg", "xl"].includes(size) ? size : "md"}
       className={`gh-glass-button ${className}`}
       onClick={onClick}
-      {...rest}
+      {...buttonProps}
     >
       {children}
     </GlassButton>
