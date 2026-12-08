@@ -716,3 +716,23 @@ body:after{
   .modal-game-cover{aspect-ratio:16/9;min-height:150px;max-height:220px}
   .game-modal-card .modal-content{padding:17px 15px 20px}
 }
+
+
+/* 2026-12-08 · Pattern Waves hero + Tech Text heading */
+.library-section{padding-top:22px}
+.library-hero{position:relative;isolation:isolate;min-height:370px;margin:8px 0 34px;display:flex;align-items:center;overflow:hidden;border-radius:26px;border:1px solid rgba(218,230,250,.11);background:linear-gradient(112deg,rgba(13,17,25,.96),rgba(10,13,20,.72) 58%,rgba(13,18,29,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 22px 70px rgba(0,0,0,.2)}
+.hero-pattern-layer{position:absolute;inset:0;z-index:0;opacity:.8;pointer-events:auto}
+.hero-pattern-layer:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,11,17,.08),rgba(8,11,17,.22) 52%,rgba(8,11,17,.55)),linear-gradient(0deg,rgba(8,11,17,.38),transparent 48%)}
+.hero-content{position:relative;z-index:1;width:100%;padding:48px clamp(24px,6vw,78px);pointer-events:none}
+.hero-kicker{margin:0 0 12px 5px;color:#aebbd0;font:600 10px/1.4 Inter,sans-serif;letter-spacing:.28em}
+.hero-title-root{width:min(560px,100%);height:154px;color:#f1f5fb}
+.hero-title-root .tech-text{width:100%;height:100%;overflow:visible}
+.hero-title-root .tech-text-canvas{overflow:visible}
+.hero-title-root h2{margin:0;font-size:clamp(54px,9vw,112px);font-weight:800;letter-spacing:-.06em;line-height:1.2}
+.hero-subtitle{margin:5px 0 22px 5px;color:#aab3c2;font-size:13px;letter-spacing:.08em}
+.hero-tools{width:min(360px,100%);pointer-events:auto}
+.hero-tools .search-box{width:100%;max-width:360px}
+.hero-tools .search-box input{width:100%}
+.library-section>.game-grid{position:relative;z-index:1}
+@media(max-width:640px){.library-section{padding-top:12px}.library-hero{min-height:300px;margin:8px 0 23px;border-radius:19px}.hero-content{padding:35px 21px}.hero-title-root{height:108px}.hero-subtitle{font-size:11px;margin:0 0 17px 3px}.hero-kicker{font-size:9px;margin-left:3px}.hero-tools .search-box{height:43px}}
+
