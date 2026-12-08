@@ -53,7 +53,7 @@ function fitGameCardLogos(){
    const adjustY=Number.parseFloat(frame.style.getPropertyValue("--game-logo-y"))||0;
    const x=-minX*scale+adjustX;
    const y=frameH-4-(minY+boxH)*scale+adjustY;
-   img.style.width=(w*scale)+"px";img.style.height=(h*scale)+"px";
+   img.style.width=(w*scale)+"px";img.style.height="auto";img.style.aspectRatio=w+"/"+h;
    img.style.transform="translate("+x+"px,"+y+"px)";
   };
   if(img.complete)fit();else img.addEventListener("load",fit,{once:true});
