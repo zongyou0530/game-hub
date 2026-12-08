@@ -40,7 +40,8 @@ function fitGameCardLogos(){
     const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);
     const pixels=ctx.getImageData(0,0,w,h).data;
     minX=w;minY=h;maxX=-1;maxY=-1;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>18){
+    const alphaThreshold=img.alt==="Minecraft"?80:18;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>alphaThreshold){
      if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
     }
     if(maxX<minX||maxY<minY){minX=0;minY=0;maxX=w-1;maxY=h-1}
