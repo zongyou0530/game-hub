@@ -53,6 +53,7 @@ function HomeButton() {
     <SpecularButton
       size="md"
       radius={14}
+      blur={2}
       tintOpacity={0.035}
       className="gh-glass-button personal-home-button"
       aria-label="回到首頁"
