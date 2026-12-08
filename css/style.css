@@ -1174,3 +1174,58 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 @media(max-width:560px){
   .game-card-logo-frame{height:min(var(--game-logo-frame-height,42px),42px)!important;overflow:visible!important}
 }
+
+
+/* 2026-12-08 — left-bottom, equal visible-height game logos */
+.game-card-content{
+  justify-content:flex-start!important;
+  align-items:flex-end!important;
+}
+.game-card-logo-frame{
+  flex:1 1 auto!important;
+  width:min(82%,260px)!important;
+  max-width:calc(100% - 42px)!important;
+  height:48px!important;
+  margin:0 auto 0 0!important;
+  overflow:visible!important;
+}
+.game-card-logo{
+  object-fit:fill!important;
+}
+@media(max-width:560px){
+  .game-card-logo-frame{
+    height:38px!important;
+    width:min(82%,220px)!important;
+    max-width:calc(100% - 36px)!important;
+  }
+}
+
+/* Center the game search field in the hero */
+.hero-tools{
+  width:min(360px,100%)!important;
+  margin-inline:auto!important;
+}
+.hero-tools .search-box{
+  width:100%!important;
+  max-width:360px!important;
+  margin-inline:auto!important;
+}
+
+/* QR Code reveal: fade + gentle downward settle instead of popping in */
+.qr-wrap{
+  opacity:0;
+  transform:translateY(-12px);
+  max-height:0;
+  overflow:hidden;
+  transition:opacity .38s ease,transform .48s cubic-bezier(.2,.8,.2,1),max-height .48s ease,margin-top .48s ease;
+  margin-top:0;
+}
+.qr-wrap.is-visible{
+  opacity:1;
+  transform:translateY(0);
+  max-height:180px;
+  margin-top:22px;
+}
+@media(prefers-reduced-motion:reduce){
+  .qr-wrap{transition-duration:.01ms!important}
+}
