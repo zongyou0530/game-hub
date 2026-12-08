@@ -10,10 +10,13 @@
       source = source.replace("export default SpecularButton;", "window.__PersonalHomeButton = SpecularButton;");
       const compiled = Babel.transform("const {useEffect,useRef}=React;\\n" + source, { presets: ["react"], sourceType: "script" }).code;
       new Function("React", "window", compiled)(window.React, window);
-      window.mountGameHubGlassButton = (element, props = {}) => {
+      window.mountGameHubGlassButton = (element, props = {}, children = undefined) => {
         if (!element || !window.__PersonalHomeButton) return false;
         const root = ReactDOM.createRoot(element);
-        root.render(React.createElement(window.__PersonalHomeButton, props));
+        const component = children === undefined
+          ? React.createElement(window.__PersonalHomeButton, props)
+          : React.createElement(window.__PersonalHomeButton, props, children);
+        root.render(component);
         return true;
       };
       const icon = React.createElement("svg", { viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true" },
