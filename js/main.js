@@ -159,17 +159,30 @@ $("#journal-form").addEventListener("submit",async e=>{
  }catch(err){toast("儲存失敗："+err.message)}
  finally{submit.disabled=false;submit.textContent="儲存每日進度"}
 });
-function resetGameForm(){ $("#game-form").reset();$("#g-cover").value="";$("#g-logo").value="";$("#g-logo-size").value="";$("#g-logo-x").value="0";$("#g-logo-y").value="0";$("#g-qr").value="";$("#game-edit-index").value="";$("#game-form-heading").textContent="新增遊戲";refreshGameLogoPreview()}
+function resetGameForm(){ $("#game-form").reset();$("#g-cover").value="";$("#g-cover-file").value="";$("#g-logo").value="";$("#g-logo-file").value="";$("#g-logo-size").value="";$("#g-logo-x").value="0";$("#g-logo-y").value="0";$("#g-qr").value="";$("#game-edit-index").value="";$("#game-form-heading").textContent="新增遊戲";refreshGameLogoPreview()}
 $("#game-form-reset").addEventListener("click",resetGameForm);
 
-let logoPreviewObjectUrl="";
+let logoPreviewObjectUrl="",coverPreviewObjectUrl="",lastLogoPreviewFile=null,lastCoverPreviewFile=null;
+function previewImageSource(file,hiddenValue,kind){
+ const isLogo=kind==="logo";
+ const lastFile=isLogo?lastLogoPreviewFile:lastCoverPreviewFile;
+ let objectUrl=isLogo?logoPreviewObjectUrl:coverPreviewObjectUrl;
+ if(file!==lastFile){
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  objectUrl=file?URL.createObjectURL(file):"";
+  if(isLogo){lastLogoPreviewFile=file;logoPreviewObjectUrl=objectUrl}
+  else{lastCoverPreviewFile=file;coverPreviewObjectUrl=objectUrl}
+ }
+ return objectUrl||hiddenValue;
+}
 function refreshGameLogoPreview(){
  const img=$("#g-logo-preview"),placeholder=$("#g-logo-preview-empty");
- if(!img||!placeholder)return;
- if(logoPreviewObjectUrl){URL.revokeObjectURL(logoPreviewObjectUrl);logoPreviewObjectUrl=""}
- const file=$("#g-logo-file").files[0];
- const src=file?(logoPreviewObjectUrl=URL.createObjectURL(file)):$("#g-logo").value.trim();
- img.hidden=!src;placeholder.hidden=!!src;if(src)img.src=src;
+ const cover=$("#g-cover-preview"),coverPlaceholder=$("#g-cover-preview-empty");
+ if(!img||!placeholder||!cover||!coverPlaceholder)return;
+ const logoSrc=previewImageSource($("#g-logo-file").files[0],$("#g-logo").value.trim(),"logo");
+ const coverSrc=previewImageSource($("#g-cover-file").files[0],$("#g-cover").value.trim(),"cover");
+ img.hidden=!logoSrc;placeholder.hidden=!!logoSrc;if(logoSrc&&img.src!==new URL(logoSrc,document.baseURI).href)img.src=logoSrc;
+ cover.hidden=!coverSrc;coverPlaceholder.hidden=!!coverSrc;if(coverSrc&&cover.src!==new URL(coverSrc,document.baseURI).href)cover.src=coverSrc;
  const size=Math.round(Math.max(24,Math.min(120,Number($("#g-logo-size").value)||52)));
  const x=Math.round(Math.max(-100,Math.min(100,Number($("#g-logo-x").value)||0)));
  const y=Math.round(Math.max(-50,Math.min(50,Number($("#g-logo-y").value)||0)));
@@ -182,6 +195,7 @@ function refreshGameLogoPreview(){
 }
 ["g-logo-size","g-logo-x","g-logo-y"].forEach(id=>$("#"+id).addEventListener("input",refreshGameLogoPreview));
 $("#g-logo-file").addEventListener("change",refreshGameLogoPreview);
+$("#g-cover-file").addEventListener("change",refreshGameLogoPreview);
 $("#admin-game-list").addEventListener("click",e=>{const edit=e.target.dataset.editGame,del=e.target.dataset.deleteGame;if(del!==undefined){data.games.splice(+del,1);saveDraft();refreshAdmin()}if(edit!==undefined){const g=data.games[+edit];$("#game-edit-index").value=edit;$("#g-name").value=g.name;$("#g-player").value=g.player_id||"";$("#g-cover").value=g.cover||"";$("#g-cover-file").value="";$("#g-logo").value=g.logo||"";$("#g-logo-file").value="";$("#g-logo-size").value=g.logo_size||"";$("#g-logo-x").value=g.logo_x||0;$("#g-logo-y").value=g.logo_y||0;$("#g-invite").value=g.invite_url||"";$("#g-qr").value=g.qrcode||"";$("#g-qr-file").value="";$("#g-description").value=g.description||"";$("#game-form-heading").textContent="編輯遊戲";refreshGameLogoPreview();$("#game-form").scrollIntoView({behavior:"smooth",block:"center"})}});
 async function uploadGameImage(file,folder="covers"){if(!file)return "";if(file.size>5*1024*1024)throw new Error(file.name+" 超過 5 MB");if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type))throw new Error(file.name+" 格式不支援");const uploaded=await api("/api/upload",{method:"POST",body:JSON.stringify({name:file.name,folder,content_type:file.type,content:bytesToBase64(await file.arrayBuffer())})});return uploaded.path}
 $("#game-form").addEventListener("submit",async e=>{e.preventDefault();const submit=e.submitter;submit.disabled=true;submit.textContent="正在上傳與儲存…";try{const coverFile=$("#g-cover-file").files[0],logoFile=$("#g-logo-file").files[0],qrFile=$("#g-qr-file").files[0];const cover=coverFile?await uploadGameImage(coverFile,"covers"):$("#g-cover").value.trim();const logo=logoFile?await uploadGameImage(logoFile,"logos"):$("#g-logo").value.trim();const qrcode=qrFile?await uploadGameImage(qrFile,"qrcodes") : $("#g-qr").value.trim();const i=$("#game-edit-index").value;const previous=i===""?{}:data.games[+i];const logoSizeRaw=$("#g-logo-size").value.trim();const logoX=Math.round(Math.max(-100,Math.min(100,Number($("#g-logo-x").value)||0)));const logoY=Math.round(Math.max(-50,Math.min(50,Number($("#g-logo-y").value)||0)));const g={...previous,name:$("#g-name").value.trim(),player_id:$("#g-player").value.trim(),cover,logo,invite_url:$("#g-invite").value.trim(),qrcode,description:$("#g-description").value.trim()};if(logoSizeRaw==="")delete g.logo_size;else g.logo_size=Math.round(Math.max(24,Math.min(120,Number(logoSizeRaw)||52)));if(logoX===0)delete g.logo_x;else g.logo_x=logoX;if(logoY===0)delete g.logo_y;else g.logo_y=logoY;if(i==="")data.games.push(g);else data.games[+i]=g;await saveDraft();refreshAdmin();resetGameForm()}catch(err){toast("儲存失敗："+err.message)}finally{submit.disabled=false;submit.textContent="儲存遊戲"}});
