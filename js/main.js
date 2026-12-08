@@ -36,7 +36,7 @@ function renderGames(){
   const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
- $(".game-card").forEach(el=>{
+ $$(".game-card").forEach(el=>{
   el.addEventListener("click",()=>openGame(+el.dataset.game));
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game)}});
   el.addEventListener("pointermove",e=>{
@@ -56,7 +56,7 @@ function renderVideos(){
   const thumb=id?'<img src="https://img.youtube.com/vi/'+safe(id)+'/hqdefault.jpg" alt="" loading="lazy">':'';
   return '<button class="game-video-card" type="button" data-video="'+i+'"><span class="game-video-thumb">'+thumb+'<span class="game-video-play">▶</span></span><span class="game-video-copy"><strong>'+safe(v.title)+'</strong><small>'+safe(v.category||"遊戲影片")+'</small></span></button>';
  }).join(""):'<div class="empty-state">目前還沒有影片。</div>';
- $(".game-video-card").forEach(el=>el.addEventListener("click",()=>openVideo(+el.dataset.video)));
+ $$(".game-video-card").forEach(el=>el.addEventListener("click",()=>openVideo(+el.dataset.video)));
 }
 function renderProfile(){/* Profile data remains available in content management for future site sections. */}
 function renderAll(){renderGames();renderVideos();renderLogs();renderProfile()}
@@ -79,8 +79,8 @@ function renderLogs(){
  }).join(""):'<div class="empty-state">目前還沒有遊戲日誌。登入管理介面，新增今天的遊玩進度吧。</div>';
 }
 function setGameTab(tab){
- $(".game-detail-tab").forEach(b=>b.classList.toggle("active",b.dataset.gameTab===tab));
- $(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
+ $$(".game-detail-tab").forEach(b=>b.classList.toggle("active",b.dataset.gameTab===tab));
+ $$(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
 }
 function openGame(i){
  const g=data.games[i];if(!g)return;activeGame=g;
@@ -99,18 +99,18 @@ function openGame(i){
  setGameTab("info");
  $("#game-modal").classList.add("open");
 }
-$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
+$$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;$("#video-modal").classList.add("open")}
 function closeModal(id){$("#"+id).classList.remove("open");if(id==="video-modal")$("#embed-frame").innerHTML=""}
-$$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
-$$(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal-backdrop.open").forEach(m=>closeModal(m.id))});
+$$$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+$$$(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$$$(".modal-backdrop.open").forEach(m=>closeModal(m.id))});
 $("#copy-id").addEventListener("click",async()=>{if(!activeGame?.player_id)return toast("沒有可複製的玩家 ID");try{await navigator.clipboard.writeText(activeGame.player_id);toast("玩家 ID 已複製")}catch{toast("瀏覽器不允許複製，請手動選取")}});
 $("#game-search").addEventListener("input",renderGames);
-$$("[data-nav]").forEach(a=>a.addEventListener("click",()=>{$$("[data-nav]").forEach(x=>x.classList.toggle("active",x===a))}));
+$$$("[data-nav]").forEach(a=>a.addEventListener("click",()=>{$$$("[data-nav]").forEach(x=>x.classList.toggle("active",x===a))}));
 $("#admin-open").addEventListener("click",async()=>{if(!adminSession){location.href=API_BASE+"/auth/login";return}const modal=$("#admin-modal"),loading=$("#admin-loading");loading.hidden=false;modal.classList.add("open");try{await api("/api/me");const cloud=await api("/api/data");data={games:cloud.games,videos:cloud.videos,logs:cloud.logs||[],profile:cloud.profile};renderAll();preloadGameQrs();refreshAdmin();loading.hidden=true}catch(e){modal.classList.remove("open");sessionStorage.removeItem("gamehub-session");adminSession="";toast("登入已失效，請重新登入");location.href=API_BASE+"/auth/login"}});
 $("#admin-logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch{}sessionStorage.removeItem("gamehub-session");adminSession="";closeModal("admin-modal");toast("已登出管理帳號")});
-$$(".admin-tab").forEach(b=>b.addEventListener("click",()=>{$$(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));$$(".admin-pane").forEach(x=>x.classList.remove("active"));$("#pane-"+b.dataset.tab).classList.add("active")}));
+$$$(".admin-tab").forEach(b=>b.addEventListener("click",()=>{$$$(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));$$$(".admin-pane").forEach(x=>x.classList.remove("active"));$("#pane-"+b.dataset.tab).classList.add("active")}));
 function refreshAdmin(){ $("#admin-journal-list").innerHTML=(data.logs||[]).map((log,i)=>`<div class="admin-row"><span>${safe(log.date)} · ${safe(log.title)}</span><button data-edit-journal="${i}">編輯</button><button class="delete" data-delete-journal="${i}">刪除</button></div>`).join("")||"<div class=empty-state>尚無每日進度</div>";$("#admin-game-list").innerHTML=data.games.map((g,i)=>`<div class="admin-row"><span>${safe(g.name)} <small>· ${safe(g.category)}</small></span><button data-edit-game="${i}">編輯</button><button class="delete" data-delete-game="${i}">刪除</button></div>`).join("")||"<div class='empty-state'>尚無遊戲</div>";$("#admin-video-list").innerHTML=data.videos.map((v,i)=>`<div class="admin-row"><span>${safe(v.title)}</span><button data-edit-video="${i}">編輯</button><button class="delete" data-delete-video="${i}">刪除</button></div>`).join("")||"<div class='empty-state'>尚無影片</div>";$("#p-name").value=data.profile.name||"";$("#p-avatar").value=data.profile.avatar||"";$("#p-bio").value=data.profile.bio||"";$("#p-social").value=(data.profile.social||[]).map(s=>`${s.name} | ${s.url}`).join("\n")}
 
 function resetJournalForm(){$("#journal-form").reset();$("#journal-edit-index").value="";$("#j-date").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$("#journal-form-heading").textContent="新增每日進度"}
