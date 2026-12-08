@@ -6,7 +6,7 @@ import ParticleText from "../js/components/ParticleText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
 import "./styles.css";
 
-function PortalGlass({ host, tint = 0.6, pull = true, blur = 6 }) {
+function PortalGlass({ host, tint = 0, pull = true, blur = 0 }) {
   useLayoutEffect(() => {
     const canvas = host.querySelector(":scope > canvas");
     if (canvas && host.firstChild !== canvas) host.insertBefore(canvas, host.firstChild);
@@ -45,7 +45,7 @@ function mountGlassButton(element, props = {}) {
   root.render(
     <GlassButton
       material="clear"
-      tint={0.6}
+      tint={0}
       pull
       size={["sm", "md", "lg", "xl"].includes(size) ? size : "md"}
       className={`gh-glass-button ${className}`}
@@ -62,7 +62,7 @@ function HomeButton() {
   return (
     <GlassButton
       material="clear"
-      tint={0.6}
+      tint={0}
       size="md"
       pull
       className="gh-glass-button personal-home-button"
@@ -86,7 +86,7 @@ function AdminButton() {
     <GlassButton
       id="admin-open"
       material="clear"
-      tint={0.6}
+      tint={0}
       size="md"
       pull
       className="gh-glass-button admin-trigger" aria-label="管理內容"
@@ -142,7 +142,7 @@ function GlassMounts() {
     <>
       <GlassStyles />
       {[...targets.current].map((host, index) => (
-        <PortalGlass key={index} host={host} tint={host.classList.contains("search-box") ? 0.2 : 0.6} blur={host.classList.contains("search-box") ? 4 : 6} pull={!host.classList.contains("search-box")} />
+        <PortalGlass key={index} host={host} tint={0} blur={0} pull={!host.classList.contains("search-box")} />
       ))}
     </>
   );
