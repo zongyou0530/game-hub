@@ -1157,3 +1157,19 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
  .game-card-logo-frame{height:38px;width:min(82%,220px);max-width:calc(100% - 36px)}
  .game-card-open{width:25px!important;height:25px!important;flex-basis:25px!important}
 }
+
+
+/* FIX 2026.12.08 — keep alpha-trimmed logos fully visible */
+.game-card-logo-frame{
+  overflow:visible!important;
+  contain:none!important;
+}
+.game-card-logo{
+  object-fit:contain!important;
+  max-width:none!important;
+  max-height:none!important;
+}
+.game-card-content{overflow:visible!important}
+@media(max-width:560px){
+  .game-card-logo-frame{overflow:visible!important}
+}
