@@ -67,3 +67,12 @@
 - **不要把 GitHub Personal Access Token 放進前端程式碼**，因為網站訪客可以讀取它。
 - 不要上傳私人資訊、密碼或不希望公開的 QR Code。
 - 建議影片使用 YouTube 連結，不要把大型影片檔直接放進 Git Repository。
+
+
+## 前端架構與建置
+
+- 前端使用 React 19、Tailwind CSS v4 與 Vite；網站內的 Liquid Glass 按鈕與折射圖層採用 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) 官方原始元件。
+- React 19 入口與頁面模板位於 `src/`；修改首頁結構時請編輯 `src/index.html`，不要直接修改建置後的根目錄 `index.html`。
+- 推送前端原始碼到 `main` 後，GitHub Actions 會自動建置，並將正式靜態檔案更新到根目錄供 GitHub Pages 發布。
+- 若要在本機建置，執行 `npm install` 後再執行 `npm run build`。建置會更新根目錄的 `index.html` 與 `liquid-assets/`。
+- 遊戲資料、封面、日誌與 Cloudflare Worker API 維持原本位置與格式，不需要因前端升級而搬移。
