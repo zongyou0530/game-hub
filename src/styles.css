@@ -225,3 +225,7 @@ body, body *:not(svg):not(path):not(canvas) {
   .game-card-logo { max-height: min(var(--game-logo-size,52px),44px) !important; }
   .logo-adjust-preview-stage { min-height: 104px; }
 }
+
+
+/* Keep fixed corner controls above the game grid, but let modal layers cover them. */
+.utility-row { z-index: 45 !important; }
