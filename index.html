@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261208-clean-preview-fade">
+  <link rel="stylesheet" href="css/style.css?v=20261208-pattern-waves-tech-text">
   <link rel="stylesheet" href="https://zongyou0530.github.io/yooouwazzup/v2/vendor/SpecularButton.css?v=2.5.0">
+  <link rel="stylesheet" href="css/pattern-waves.css?v=20261208">
+  <link rel="stylesheet" href="css/tech-text.css?v=20261208">
 </head>
 <body>
   <main>
@@ -20,11 +22,16 @@
         
         <div id="admin-open-root" class="admin-button-mount"><button class="admin-trigger" id="admin-open" type="button"><span class="admin-dot"></span> 管理內容</button></div>
       </div>
-      <div class="section-heading">
-        <div><div class="eyebrow">YOUR COLLECTION</div><h2>遊戲庫<span class="heading-period">.</span></h2><p>來加我好友。</p></div>
-        <div class="heading-tools"><label class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="搜尋遊戲..." aria-label="搜尋遊戲"></label></div>
-      </div>
-      <div class="game-grid" id="game-grid"><div class="empty-state">正在載入遊戲資料…</div></div>
+            <section class="library-hero" aria-label="遊戲庫">
+        <div class="hero-pattern-layer" id="hero-pattern-root" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div class="hero-kicker">YOUR COLLECTION</div>
+          <div class="hero-title-root" id="hero-title-root"><h2>遊戲庫</h2></div>
+          <p class="hero-subtitle">來加我好友。</p>
+          <div class="hero-tools"><label class="search-box"><span>⌕</span><input id="game-search" type="search" placeholder="搜尋遊戲..." aria-label="搜尋遊戲"></label></div>
+        </div>
+      </section>
+<div class="game-grid" id="game-grid"><div class="empty-state">正在載入遊戲資料…</div></div>
     </section>
 
 
@@ -36,7 +43,7 @@
       <div class="modal-game-cover" id="modal-cover"><div class="modal-cover-shade"></div></div>
       <div class="modal-content">
         <div class="game-detail-heading">
-          <div class="eyebrow">GAME DETAILS</div>
+          
           <h2 id="modal-game-title">Game title</h2>
           <p id="modal-description"></p>
         </div>
@@ -88,5 +95,6 @@
   <script defer src="https://zongyou0530.github.io/yooouwazzup/v2/vendor/babel.min.js"></script>
   <script defer src="js/home-button.js?v=2.0.0"></script>
   <script defer src="js/main.js?v=20261208-cinematic-glass"></script>
+  <script type="module" src="js/hero-effects.js?v=20261208-pattern-waves-tech-text"></script>
 </body>
 </html>
