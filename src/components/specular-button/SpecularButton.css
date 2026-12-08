@@ -79,3 +79,11 @@
   align-items: center;
   gap: inherit;
 }
+
+/* Game Hub corner controls: compact dark glass, specular rim is drawn by WebGL. */
+.gh-glass-button{min-width:0;white-space:nowrap}
+.personal-home-button{width:46px;height:46px;padding:0!important}
+.admin-trigger{height:46px;min-height:46px;padding:0 18px!important}
+.admin-trigger-content{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.admin-trigger .admin-dot{width:7px;height:7px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 10px rgba(125,211,252,.8)}
+@media(max-width:640px){.personal-home-button{width:44px;height:44px}.admin-trigger{height:44px;min-height:44px}}
