@@ -1037,3 +1037,18 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 @media(prefers-reduced-motion:reduce){
   .modal-backdrop,.modal-backdrop .modal{transition-duration:.01ms!important}
 }
+
+
+/* BUILD 08 — centered Tech Text title with wider tracking */
+.hero-title-root{
+  width:min(720px,100%)!important;
+  margin-inline:auto!important;
+}
+.hero-content .hero-kicker{
+  width:min(720px,100%);
+  margin-inline:auto!important;
+}
+@media(max-width:640px){
+  .hero-title-root{width:100%!important;margin-inline:auto!important}
+  .hero-content .hero-kicker{width:100%}
+}
