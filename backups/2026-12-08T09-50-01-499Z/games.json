@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Clash Royale",
+    "player_id": "道耳吞原子說噎到了ID",
+    "cover": "assets/covers/2026-12-02T10-53-40-622Z-maxresdefault.jpg",
+    "invite_url": "https://link.clashroyale.com/invite/friend/cnt?tag=VJ0JGUCVP&token=3jdnjcwr&platform=iOS&m=0",
+    "qrcode": "assets/logs/2026-11-25T03-35-21-870Z-IMG_5855.jpg",
+    "description": "黃氏兄弟上課不專心",
+    "logo": "assets/logos/2026-12-02T10-53-42-737Z-main_logo_clashroyale.5e3fbb70__1_.webp"
+  },
+  {
+    "name": "Monster Strike",
+    "player_id": "道耳吞原子說噎到了",
+    "cover": "assets/covers/2026-12-08T07-29-40-020Z-IMG_6153.jpg",
+    "invite_url": "https://monsterstrike-tw-app.onelink.me/5KCi/v5v0ctz0",
+    "qrcode": "assets/logs/2026-11-29T09-43-11-323Z-IMG_5955.jpg",
+    "description": "領取邀請獎勵並開始遊玩怪物彈珠吧！ 安裝怪物彈珠後，點擊下方URL啟動遊戲應用程式，在「邀請彈珠好手」中同意收到的「邀請」吧！",
+    "logo": "assets/logos/2026-12-02T11-15-39-103Z-MSTWLOGONEW20185th.png",
+    "logo_size": 100,
+    "logo_x": -1,
+    "logo_y": -6
+  },
+  {
+    "name": "Minecraft",
+    "category": "PC",
+    "player_id": "",
+    "cover": "assets/covers/2026-12-02T11-00-17-588Z--------2026-12-02-185912.png",
+    "invite_url": "",
+    "qrcode": "",
+    "description": "Minecraft Java Edition 我要活下去!",
+    "logo": "assets/logos/2026-12-02T11-00-20-784Z-Minecraft-Logo-2013.png",
+    "logo_size": 88,
+    "logo_x": 13,
+    "logo_y": -7
+  },
+  {
+    "name": "Pokémon GO",
+    "player_id": "476377462727",
+    "cover": "assets/covers/2026-12-02T11-03-34-020Z-487f3ecf8aa7e5f706a1f73bc1e0e1d5.jpg",
+    "invite_url": "",
+    "qrcode": "assets/logs/2026-11-25T03-34-25-564Z-IMG_5857.jpg",
+    "description": "",
+    "logo": "assets/logos/2026-12-02T11-03-36-421Z-Pokemon_Go.svg.webp"
+  },
+  {
+    "name": "Brawl Stars",
+    "player_id": "zongyooou",
+    "cover": "assets/covers/2026-12-02T11-09-36-931Z-Starr-Patrol-Skins-Brawl-Stars.jpg",
+    "invite_url": "https://link.brawlstars.com/invite/friend/en/?tag=2UPYQ2GLL2",
+    "qrcode": "assets/logs/2026-11-29T09-36-57-222Z-IMG_5951.jpg",
+    "description": "",
+    "logo": "assets/logos/2026-12-02T12-35-55-651Z-Brawl_Stars_logo_2025.png",
+    "logo_size": 70
+  },
+  {
+    "name": "Red Dead Redemption 2",
+    "player_id": "",
+    "cover": "assets/covers/2026-12-02T11-12-54-585Z--------2026-12-02-191114.png",
+    "invite_url": "",
+    "qrcode": "",
+    "description": "美國西部大型騎馬模擬器",
+    "logo": "assets/logos/2026-12-02T11-11-41-205Z-Red_Dead_Redemption_2_Logo.png",
+    "logo_size": 50
+  },
+  {
+    "name": "NTE 異環",
+    "player_id": "214075239079",
+    "cover": "assets/logs/2026-11-29T10-37-18-719Z-IMG_5959.jpg",
+    "invite_url": "",
+    "qrcode": "",
+    "description": "",
+    "logo": "assets/logos/2026-12-02T11-07-03-400Z-logo.png"
+  }
+]
