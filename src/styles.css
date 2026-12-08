@@ -269,3 +269,21 @@ body, body *:not(svg):not(path):not(canvas) {
 .search-box[data-glass-host]>canvas{z-index:0!important;pointer-events:none!important}
 .search-box[data-glass-host]>span,.search-box[data-glass-host]>input{position:relative!important;z-index:1!important}
 .search-box[data-glass-host]>input{color:#fff!important}
+
+/* Final override: the canvas draws the sole specular rim; remove legacy inset strokes. */
+#personal-home-root .specular-button,
+#admin-open-root .specular-button,
+.modal-actions .specular-button {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+  background: rgba(255,255,255,.035) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
+}
+#personal-home-root .specular-button:hover,
+#admin-open-root .specular-button:hover,
+.modal-actions .specular-button:hover {
+  border: 0 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+}
