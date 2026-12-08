@@ -87,3 +87,29 @@
 .admin-trigger-content{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .admin-trigger .admin-dot{width:7px;height:7px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 10px rgba(125,211,252,.8)}
 @media(max-width:640px){.personal-home-button{width:44px;height:44px}.admin-trigger{height:44px;min-height:44px}}
+
+/* Single aligned specular rim: suppress inherited legacy button borders and shadows. */
+#personal-home-root .specular-button,
+#admin-open-root .specular-button,
+.modal-actions .specular-button {
+  box-sizing: border-box !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+  background: rgba(255,255,255,.035) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
+}
+#personal-home-root .specular-button:hover,
+#admin-open-root .specular-button:hover,
+.modal-actions .specular-button:hover {
+  border: 0 !important;
+  background: rgba(255,255,255,.045) !important;
+}
+#personal-home-root .specular-button__light,
+#admin-open-root .specular-button__light,
+.modal-actions .specular-button__light {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
