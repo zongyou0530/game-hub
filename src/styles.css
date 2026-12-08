@@ -52,3 +52,94 @@
     transition: none;
   }
 }
+
+/* BUILD 2026.12.08-13 — keep the admin label and glass surface aligned as one control. */
+.admin-button-mount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.admin-trigger {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  padding: 0 17px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+.admin-trigger-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.admin-trigger .admin-dot {
+  flex: 0 0 7px;
+  margin: 0 !important;
+}
+@media (max-width: 560px) {
+  .admin-button-mount {
+    position: fixed;
+    right: 14px;
+    bottom: 72px;
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .admin-trigger {
+    position: relative !important;
+    inset: auto !important;
+    z-index: auto !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Start the fade much higher so the blue field dissolves into black sooner. */
+.hero-pattern-layer {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 3%,
+    rgba(0,0,0,.78) 16%,
+    rgba(0,0,0,.34) 30%,
+    transparent 45%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 3%,
+    rgba(0,0,0,.78) 16%,
+    rgba(0,0,0,.34) 30%,
+    transparent 45%
+  ) !important;
+}
+@media (max-width: 640px) {
+  .hero-pattern-layer {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 3%,
+      rgba(0,0,0,.76) 16%,
+      rgba(0,0,0,.30) 31%,
+      transparent 46%
+    ) !important;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 3%,
+      rgba(0,0,0,.76) 16%,
+      rgba(0,0,0,.30) 31%,
+      transparent 46%
+    ) !important;
+  }
+}
