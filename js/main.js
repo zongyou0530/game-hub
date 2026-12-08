@@ -27,6 +27,35 @@ function preloadGameQrs(){const load=()=>data.games.forEach(g=>{if(g.qrcode)prel
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:""}catch{return""}}
 async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];renderAll();preloadGameQrs()}
 async function saveDraft(){renderAll();preloadGameQrs();$("#admin-status").textContent="正在建立 GitHub 備份並發布資料…";try{await api("/api/data",{method:"PUT",body:JSON.stringify(data)});$("#admin-status").textContent="雲端發布成功：已先備份 GitHub 舊資料，再更新正式資料。";toast("雲端資料已發布")}catch(e){$("#admin-status").textContent="雲端發布失敗：本次變更尚未同步，請勿重新整理；請檢查登入或 API 設定後重試。"+e.message;toast("發布失敗，請勿重新整理頁面")}}
+function fitGameCardLogos(){
+ $(".game-card-logo-frame").forEach(frame=>{
+  const img=frame.querySelector("img");
+  if(!img)return;
+  const fit=()=>{
+   const w=img.naturalWidth,h=img.naturalHeight;
+   if(!w||!h)return;
+   let minX=0,minY=0,maxX=w-1,maxY=h-1;
+   try{
+    const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);
+    const pixels=ctx.getImageData(0,0,w,h).data;
+    minX=w;minY=h;maxX=-1;maxY=-1;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>18){
+     if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+    }
+    if(maxX<minX||maxY<minY){minX=0;minY=0;maxX=w-1;maxY=h-1}
+   }catch{minX=0;minY=0;maxX=w-1;maxY=h-1}
+   const boxW=Math.max(1,maxX-minX+1),boxH=Math.max(1,maxY-minY+1);
+   const frameW=Math.max(1,frame.clientWidth),frameH=Math.max(1,frame.clientHeight);
+   const scale=Math.min((frameH-8)/boxH,(frameW-8)/boxW);
+   const x=(frameW-boxW*scale)/2-minX*scale;
+   const y=(frameH-boxH*scale)/2-minY*scale;
+   img.style.width=(w*scale)+"px";img.style.height=(h*scale)+"px";
+   img.style.transform="translate("+x+"px,"+y+"px)";
+  };
+  if(img.complete)fit();else img.addEventListener("load",fit,{once:true});
+ });
+}
 function renderGames(){
  const q=$("#game-search").value.trim().toLowerCase();
  const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
@@ -35,11 +64,12 @@ function renderGames(){
   const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||52)));
   const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
   const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
-  const logo=g.logo?'<img class="game-card-logo" style="--game-logo-size:'+logoSize+'px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy">':'<span class="game-card-title">'+safe(g.name)+'</span>';
+  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
   const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
- $$(".game-card").forEach(el=>{
+ fitGameCardLogos();
+ $(".game-card").forEach(el=>{
   el.addEventListener("click",()=>openGame(+el.dataset.game));
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game)}});
   el.addEventListener("pointermove",e=>{
