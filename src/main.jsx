@@ -212,10 +212,10 @@ if (heroTitle) {
       highlightColor="#38bdf8"
       highlightMode="motion"
       shape="circle"
-      intro="gather"
-      scatter={150}
-      gatherDuration={1800}
-      stagger={300}
+      intro="spiral"
+      scatter={620}
+      gatherDuration={2200}
+      stagger={360}
       clickBurst
       burstStrength={0.8}
       pointerRepel={34}
