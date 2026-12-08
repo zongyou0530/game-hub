@@ -1088,25 +1088,25 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 }
 
 
-/* BUILD 11 — earlier fade into black + readable account handle */
+/* BUILD 12 — finish the blue-to-black fade above the search field. */
 .hero-pattern-layer{
   -webkit-mask-image:linear-gradient(
     to bottom,
     #000 0%,
-    #000 12%,
-    rgba(0,0,0,.88) 25%,
-    rgba(0,0,0,.54) 38%,
-    rgba(0,0,0,.16) 49%,
-    transparent 58%
+    #000 2%,
+    rgba(0,0,0,.78) 8%,
+    rgba(0,0,0,.34) 14%,
+    rgba(0,0,0,.08) 19%,
+    transparent 23%
   )!important;
   mask-image:linear-gradient(
     to bottom,
     #000 0%,
-    #000 12%,
-    rgba(0,0,0,.88) 25%,
-    rgba(0,0,0,.54) 38%,
-    rgba(0,0,0,.16) 49%,
-    transparent 58%
+    #000 2%,
+    rgba(0,0,0,.78) 8%,
+    rgba(0,0,0,.34) 14%,
+    rgba(0,0,0,.08) 19%,
+    transparent 23%
   )!important;
 }
 .hero-kicker{
@@ -1121,20 +1121,20 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
     -webkit-mask-image:linear-gradient(
       to bottom,
       #000 0%,
-      #000 10%,
-      rgba(0,0,0,.86) 24%,
-      rgba(0,0,0,.48) 39%,
-      rgba(0,0,0,.12) 51%,
-      transparent 60%
+      #000 2%,
+      rgba(0,0,0,.74) 7%,
+      rgba(0,0,0,.28) 13%,
+      rgba(0,0,0,.05) 18%,
+      transparent 21%
     )!important;
     mask-image:linear-gradient(
       to bottom,
       #000 0%,
-      #000 10%,
-      rgba(0,0,0,.86) 24%,
-      rgba(0,0,0,.48) 39%,
-      rgba(0,0,0,.12) 51%,
-      transparent 60%
+      #000 2%,
+      rgba(0,0,0,.74) 7%,
+      rgba(0,0,0,.28) 13%,
+      rgba(0,0,0,.05) 18%,
+      transparent 21%
     )!important;
   }
 }
