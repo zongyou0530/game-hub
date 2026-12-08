@@ -4,44 +4,11 @@
 
 [36mvite v8.2.1 [32mbuilding client environment for production...[36m[39m
 transforming...
-<script src="js/main.js?v=20261208-cinematic-glass"> in "/index.html" can't be bundled without type="module" attribute
-✓ 151 modules transformed.
-[31m✗[39m Build failed in 263ms
-[31merror during build:
-[31mBuild failed with 2 errors:
+file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/chunks/node.js:24484
+										if (!resolved) return Promise.reject(/* @__PURE__ */ new Error(`Failed to resolve ${url} from ${id}`));
+										                                                     ^
 
-[31m[UNRESOLVED_IMPORT] [0mCould not resolve './GradientASCII.css' in js/components/GradientASCII.jsx
-   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m js/components/GradientASCII.jsx:3:8 [38;5;246m][0m
-   [38;5;246m│[0m
- [38;5;246m3 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m"./GradientASCII.css"[38;5;249m;[0m
- [38;5;240m  │[0m        ──────────┬──────────  
- [38;5;240m  │[0m                  ╰──────────── Module not found.
- [38;5;240m  │[0m 
- [38;5;240m  │[0m [38;5;115mHelp[0m: 'js/components/GradientASCII.jsx' is imported by the following path:
- [38;5;240m  │[0m         - js/components/GradientASCII.jsx
- [38;5;240m  │[0m         - src/main.jsx
- [38;5;240m  │[0m         - index.html
-[38;5;246m───╯[0m
+Error: Failed to resolve /game-hub/liquid-assets/index-DgnzYAeP.js from /home/runner/work/game-hub/game-hub/src/index.html
+    at file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/chunks/node.js:24484:64
 
-[31m[UNRESOLVED_IMPORT] [0mCould not resolve './TechText.css' in js/components/TechText.jsx
-   [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m js/components/TechText.jsx:3:8 [38;5;246m][0m
-   [38;5;246m│[0m
- [38;5;246m3 │[0m [38;5;249mi[0m[38;5;249mm[0m[38;5;249mp[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249mt[0m[38;5;249m [0m"./TechText.css"[38;5;249m;[0m
- [38;5;240m  │[0m        ────────┬───────  
- [38;5;240m  │[0m                ╰───────── Module not found.
- [38;5;240m  │[0m 
- [38;5;240m  │[0m [38;5;115mHelp[0m: 'js/components/TechText.jsx' is imported by the following path:
- [38;5;240m  │[0m         - js/components/TechText.jsx
- [38;5;240m  │[0m         - src/main.jsx
- [38;5;240m  │[0m         - index.html
-[38;5;246m───╯[0m
-[31m
-    at aggregateBindingErrorsIntoJsError (file:///home/runner/work/game-hub/game-hub/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:50:18)
-    at unwrapBindingResult (file:///home/runner/work/game-hub/game-hub/node_modules/rolldown/dist/shared/error-CLo6EJKG.mjs:20:128)
-    at #build (file:///home/runner/work/game-hub/game-hub/node_modules/rolldown/dist/shared/rolldown-AohEFLrh.mjs:146:34)
-    at async buildEnvironment (file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/chunks/node.js:33730:66)
-    at async Object.build (file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/chunks/node.js:34150:19)
-    at async Object.buildApp (file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/chunks/node.js:34147:153)
-    at async CAC.<anonymous> (file:///home/runner/work/game-hub/game-hub/node_modules/vite/dist/node/cli.js:776:3) {
-  errors: [Getter/Setter]
-}[39m
+Node.js v22.23.5
