@@ -83,8 +83,8 @@ function renderGames(){
    el.style.setProperty("--spotlight-x",(e.clientX-r.left)+"px");
    el.style.setProperty("--spotlight-y",(e.clientY-r.top)+"px");
    const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
-   el.style.setProperty("--tilt-x",(px*5).toFixed(2)+"deg");
-   el.style.setProperty("--tilt-y",(-py*5).toFixed(2)+"deg");
+   el.style.setProperty("--tilt-x",(px*10).toFixed(2)+"deg");
+   el.style.setProperty("--tilt-y",(-py*10).toFixed(2)+"deg");
   });
   el.addEventListener("pointerleave",()=>{el.style.setProperty("--tilt-x","0deg");el.style.setProperty("--tilt-y","0deg")});
  });
