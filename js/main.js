@@ -32,7 +32,10 @@ function renderGames(){
  const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
  $("#game-grid").innerHTML=games.length?games.map(g=>{
   const i=data.games.indexOf(g);
-  const logo=g.logo?'<img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy">':'<span class="game-card-title">'+safe(g.name)+'</span>';
+  const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||52)));
+  const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
+  const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
+  const logo=g.logo?'<img class="game-card-logo" style="--game-logo-size:'+logoSize+'px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy">':'<span class="game-card-title">'+safe(g.name)+'</span>';
   const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
@@ -156,11 +159,32 @@ $("#journal-form").addEventListener("submit",async e=>{
  }catch(err){toast("儲存失敗："+err.message)}
  finally{submit.disabled=false;submit.textContent="儲存每日進度"}
 });
-function resetGameForm(){ $("#game-form").reset();$("#g-cover").value="";$("#g-logo").value="";$("#g-logo-size").value="";$("#g-qr").value="";$("#game-edit-index").value="";$("#game-form-heading").textContent="新增遊戲"}
+function resetGameForm(){ $("#game-form").reset();$("#g-cover").value="";$("#g-logo").value="";$("#g-logo-size").value="";$("#g-logo-x").value="0";$("#g-logo-y").value="0";$("#g-qr").value="";$("#game-edit-index").value="";$("#game-form-heading").textContent="新增遊戲";refreshGameLogoPreview()}
 $("#game-form-reset").addEventListener("click",resetGameForm);
-$("#admin-game-list").addEventListener("click",e=>{const edit=e.target.dataset.editGame,del=e.target.dataset.deleteGame;if(del!==undefined){data.games.splice(+del,1);saveDraft();refreshAdmin()}if(edit!==undefined){const g=data.games[+edit];$("#game-edit-index").value=edit;$("#g-name").value=g.name;$("#g-player").value=g.player_id||"";$("#g-cover").value=g.cover||"";$("#g-cover-file").value="";$("#g-logo").value=g.logo||"";$("#g-logo-file").value="";$("#g-logo-size").value=g.logo_size||"";$("#g-invite").value=g.invite_url||"";$("#g-qr").value=g.qrcode||"";$("#g-qr-file").value="";$("#g-description").value=g.description||"";$("#game-form-heading").textContent="編輯遊戲";$("#game-form").scrollIntoView({behavior:"smooth",block:"center"})}});
+
+let logoPreviewObjectUrl="";
+function refreshGameLogoPreview(){
+ const img=$("#g-logo-preview"),placeholder=$("#g-logo-preview-empty");
+ if(!img||!placeholder)return;
+ if(logoPreviewObjectUrl){URL.revokeObjectURL(logoPreviewObjectUrl);logoPreviewObjectUrl=""}
+ const file=$("#g-logo-file").files[0];
+ const src=file?(logoPreviewObjectUrl=URL.createObjectURL(file)):$("#g-logo").value.trim();
+ img.hidden=!src;placeholder.hidden=!!src;if(src)img.src=src;
+ const size=Math.round(Math.max(24,Math.min(120,Number($("#g-logo-size").value)||52)));
+ const x=Math.round(Math.max(-100,Math.min(100,Number($("#g-logo-x").value)||0)));
+ const y=Math.round(Math.max(-50,Math.min(50,Number($("#g-logo-y").value)||0)));
+ img.style.setProperty("--preview-logo-size",size+"px");
+ img.style.setProperty("--preview-logo-x",x+"px");
+ img.style.setProperty("--preview-logo-y",y+"px");
+ $("#g-logo-size-value").textContent=size+" px";
+ $("#g-logo-x-value").textContent=(x>0?"+":"")+x+" px";
+ $("#g-logo-y-value").textContent=(y>0?"+":"")+y+" px";
+}
+["g-logo-size","g-logo-x","g-logo-y"].forEach(id=>$("#"+id).addEventListener("input",refreshGameLogoPreview));
+$("#g-logo-file").addEventListener("change",refreshGameLogoPreview);
+$("#admin-game-list").addEventListener("click",e=>{const edit=e.target.dataset.editGame,del=e.target.dataset.deleteGame;if(del!==undefined){data.games.splice(+del,1);saveDraft();refreshAdmin()}if(edit!==undefined){const g=data.games[+edit];$("#game-edit-index").value=edit;$("#g-name").value=g.name;$("#g-player").value=g.player_id||"";$("#g-cover").value=g.cover||"";$("#g-cover-file").value="";$("#g-logo").value=g.logo||"";$("#g-logo-file").value="";$("#g-logo-size").value=g.logo_size||"";$("#g-logo-x").value=g.logo_x||0;$("#g-logo-y").value=g.logo_y||0;$("#g-invite").value=g.invite_url||"";$("#g-qr").value=g.qrcode||"";$("#g-qr-file").value="";$("#g-description").value=g.description||"";$("#game-form-heading").textContent="編輯遊戲";refreshGameLogoPreview();$("#game-form").scrollIntoView({behavior:"smooth",block:"center"})}});
 async function uploadGameImage(file,folder="covers"){if(!file)return "";if(file.size>5*1024*1024)throw new Error(file.name+" 超過 5 MB");if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type))throw new Error(file.name+" 格式不支援");const uploaded=await api("/api/upload",{method:"POST",body:JSON.stringify({name:file.name,folder,content_type:file.type,content:bytesToBase64(await file.arrayBuffer())})});return uploaded.path}
-$("#game-form").addEventListener("submit",async e=>{e.preventDefault();const submit=e.submitter;submit.disabled=true;submit.textContent="正在上傳與儲存…";try{const coverFile=$("#g-cover-file").files[0],logoFile=$("#g-logo-file").files[0],qrFile=$("#g-qr-file").files[0];const cover=coverFile?await uploadGameImage(coverFile,"covers"):$("#g-cover").value.trim();const logo=logoFile?await uploadGameImage(logoFile,"logos"):$("#g-logo").value.trim();const qrcode=qrFile?await uploadGameImage(qrFile,"qrcodes") : $("#g-qr").value.trim();const i=$("#game-edit-index").value;const previous=i===""?{}:data.games[+i];const logoSizeRaw=$("#g-logo-size").value.trim();const g={...previous,name:$("#g-name").value.trim(),player_id:$("#g-player").value.trim(),cover,logo,invite_url:$("#g-invite").value.trim(),qrcode,description:$("#g-description").value.trim()};if(logoSizeRaw==="")delete g.logo_size;else g.logo_size=Math.round(Math.max(24,Math.min(120,Number(logoSizeRaw)||66)));if(i==="")data.games.push(g);else data.games[+i]=g;await saveDraft();refreshAdmin();resetGameForm()}catch(err){toast("儲存失敗："+err.message)}finally{submit.disabled=false;submit.textContent="儲存遊戲"}});
+$("#game-form").addEventListener("submit",async e=>{e.preventDefault();const submit=e.submitter;submit.disabled=true;submit.textContent="正在上傳與儲存…";try{const coverFile=$("#g-cover-file").files[0],logoFile=$("#g-logo-file").files[0],qrFile=$("#g-qr-file").files[0];const cover=coverFile?await uploadGameImage(coverFile,"covers"):$("#g-cover").value.trim();const logo=logoFile?await uploadGameImage(logoFile,"logos"):$("#g-logo").value.trim();const qrcode=qrFile?await uploadGameImage(qrFile,"qrcodes") : $("#g-qr").value.trim();const i=$("#game-edit-index").value;const previous=i===""?{}:data.games[+i];const logoSizeRaw=$("#g-logo-size").value.trim();const logoX=Math.round(Math.max(-100,Math.min(100,Number($("#g-logo-x").value)||0)));const logoY=Math.round(Math.max(-50,Math.min(50,Number($("#g-logo-y").value)||0)));const g={...previous,name:$("#g-name").value.trim(),player_id:$("#g-player").value.trim(),cover,logo,invite_url:$("#g-invite").value.trim(),qrcode,description:$("#g-description").value.trim()};if(logoSizeRaw==="")delete g.logo_size;else g.logo_size=Math.round(Math.max(24,Math.min(120,Number(logoSizeRaw)||52)));if(logoX===0)delete g.logo_x;else g.logo_x=logoX;if(logoY===0)delete g.logo_y;else g.logo_y=logoY;if(i==="")data.games.push(g);else data.games[+i]=g;await saveDraft();refreshAdmin();resetGameForm()}catch(err){toast("儲存失敗："+err.message)}finally{submit.disabled=false;submit.textContent="儲存遊戲"}});
 function resetVideoForm(){$("#video-form").reset();$("#video-edit-index").value="";$("#video-form-heading").textContent="新增影片"}
 $("#video-form-reset").addEventListener("click",resetVideoForm);
 $("#admin-video-list").addEventListener("click",e=>{const edit=e.target.dataset.editVideo,del=e.target.dataset.deleteVideo;if(del!==undefined){data.videos.splice(+del,1);saveDraft();refreshAdmin()}if(edit!==undefined){const v=data.videos[+edit];$("#video-edit-index").value=edit;$("#v-title").value=v.title;$("#v-url").value=v.url;$("#v-category").value=v.category||"";$("#v-description").value=v.description||"";$("#video-form-heading").textContent="編輯影片";$("#video-form").scrollIntoView({behavior:"smooth",block:"center"})}});
@@ -170,4 +194,5 @@ function download(name,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{ty
 $("#export-all").addEventListener("click",()=>{download("games.json",data.games);setTimeout(()=>download("videos.json",data.videos),250);setTimeout(()=>download("profile.json",data.profile),500);toast("已匯出三份 JSON，請放回 data 資料夾")});
 $("#import-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(Array.isArray(obj)){if(f.name.toLowerCase().includes("video"))data.videos=obj;else if(f.name.toLowerCase().includes("game"))data.games=obj;else throw Error("請使用 games.json 或 videos.json 檔名")}else if(obj&&obj.games&&obj.videos&&obj.profile){data=obj}else if(obj&&typeof obj==="object"&&("name" in obj||"bio" in obj)){data.profile=obj}else{throw Error("格式不符")};saveDraft();refreshAdmin();toast("資料匯入成功")}catch(err){toast("匯入失敗：請確認 JSON 格式與檔名")};e.target.value=""});
 $("#reset-data").addEventListener("click",()=>{if(confirm("確定還原範例資料？目前草稿會被覆蓋。")){data=structuredClone(SAMPLE);saveDraft();refreshAdmin()}});
-if($("#year"))$("#year").textContent=new Date().getFullYear();loadData();
+if($("#year"))$("#year").textContent=new Date().getFullYear();resetGameForm();
+loadData();
