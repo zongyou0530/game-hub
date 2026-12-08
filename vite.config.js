@@ -3,11 +3,12 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  root: "src",
   base: "/game-hub/",
   plugins: [react(), tailwindcss()],
-  publicDir: "public",
+  publicDir: "../public",
   build: {
-    outDir: "dist",
+    outDir: "../dist",
     emptyOutDir: true,
     assetsDir: "liquid-assets",
     sourcemap: false
