@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from "react";
 import { createRoot, createPortal } from "react-dom/client";
 import { GlassButton } from "./components/liquid-glass/glass-button";
 import { GlassLayer, GlassStyles } from "./components/liquid-glass/glass-layer";
-import TechText from "../js/components/TechText.jsx";
+import ParticleText from "../js/components/ParticleText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
 import "./styles.css";
 
@@ -204,32 +204,28 @@ if (heroPattern) {
 
 if (heroTitle) {
   createRoot(heroTitle).render(
-    <TechText
+    <ParticleText
       text="遊戲庫"
-      fontFamily="'Noto Sans TC',sans-serif"
+      particleSize={2}
+      density={3}
+      color="#e8f1ff"
+      highlightColor="#38bdf8"
+      highlightMode="motion"
+      shape="circle"
+      intro="gather"
+      scatter={150}
+      gatherDuration={1800}
+      stagger={300}
+      clickBurst
+      burstStrength={0.8}
+      pointerRepel={34}
+      repelRadius={115}
+      idleDrift={0.45}
+      trigger="mount"
+      fontSize="clamp(4.5rem, 14vw, 9rem)"
       fontWeight={800}
-      fontSize={142}
-      letterSpacing={0.10}
-      color="#eeeeee"
-      accentColor="#ffffff"
-      align="center"
-      reach={220}
-      softness={0.72}
-      dashLength={5}
-      dashGap={2}
-      strokeWidth={1.8}
-      lineStyle="dashed"
-      reveal="area"
-      specks={0}
-      selection={false}
-      labels={false}
-      draggable={false}
-      bounce={0.28}
-      sweep
-      speed={0.85}
-      clickKick
-      intro="none"
-      guides={false}
+      fontFamily="'Noto Sans TC',sans-serif"
+      glow
     />
   );
 }
