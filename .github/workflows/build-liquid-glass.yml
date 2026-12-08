@@ -16,6 +16,11 @@ on:
 permissions:
   contents: write
 
+# Prevent overlapping builds from racing while committing generated files.
+concurrency:
+  group: game-hub-frontend-build-main
+  cancel-in-progress: false
+
 jobs:
   build:
     if: github.actor != 'github-actions[bot]'
@@ -23,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -40,5 +47,6 @@ jobs:
             echo "No generated changes to commit."
           else
             git commit -m "Build Game Hub React 19 frontend"
+            git pull --rebase origin main
             git push
           fi
