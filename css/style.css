@@ -970,3 +970,70 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   .hero-title-root{height:128px!important;width:100%!important}
   .hero-pattern-layer{min-height:850px;opacity:.34!important}
 }
+
+
+/* BUILD 07 — React Bits palette blended into black + true modal exit transitions */
+.hero-kicker{
+  color:#dceeff!important;
+  text-transform:none!important;
+  letter-spacing:.16em!important;
+  font-size:12px!important;
+  margin:0 0 18px 5px!important;
+}
+.hero-subtitle{display:none!important}
+
+/* Keep the original Gradient ASCII blue / ice palette; fade its lower edge into page black. */
+.hero-pattern-layer{
+  opacity:.76!important;
+  mix-blend-mode:screen!important;
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0,0,0,.86) 68%,
+    rgba(0,0,0,.42) 84%,
+    transparent 100%
+  )!important;
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0,0,0,.86) 68%,
+    rgba(0,0,0,.42) 84%,
+    transparent 100%
+  )!important;
+}
+@media(max-width:640px){
+  .hero-pattern-layer{opacity:.68!important}
+}
+
+/* Do not use display:none for closing: opacity and transform must finish first. */
+.modal-backdrop{
+  display:flex!important;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .36s ease,visibility 0s linear .36s;
+}
+.modal-backdrop.open{
+  display:flex!important;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  animation:none!important;
+  transition:opacity .36s ease,visibility 0s linear 0s;
+}
+.modal-backdrop .modal{
+  opacity:0;
+  transform:translateY(22px) scale(.975);
+  transition:opacity .36s ease,transform .42s cubic-bezier(.2,.8,.2,1);
+  will-change:opacity,transform;
+}
+.modal-backdrop.open .modal{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .modal-backdrop,.modal-backdrop .modal{transition-duration:.01ms!important}
+}
