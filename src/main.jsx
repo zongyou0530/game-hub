@@ -6,13 +6,13 @@ import TechText from "../js/components/TechText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
 import "./styles.css";
 
-function PortalGlass({ host, tint = 0.035, pull = true }) {
+function PortalGlass({ host, tint = 0.035, pull = true, blur = 2 }) {
   useLayoutEffect(() => {
     const canvas = host.querySelector(":scope > canvas");
     if (canvas && host.firstChild !== canvas) host.insertBefore(canvas, host.firstChild);
   }, [host]);
   return createPortal(
-    <GlassLayer material="clear" tint={tint} blur={2} pull={pull} />,
+    <GlassLayer material="clear" tint={tint} blur={blur} pull={pull} />,
     host
   );
 }
@@ -142,7 +142,7 @@ function GlassMounts() {
     <>
       <GlassStyles />
       {[...targets.current].map((host, index) => (
-        <PortalGlass key={index} host={host} tint={0.035} pull={!host.classList.contains("search-box")} />
+        <PortalGlass key={index} host={host} tint={host.classList.contains("search-box") ? 0.075 : 0.035} blur={host.classList.contains("search-box") ? 4 : 2} pull={!host.classList.contains("search-box")} />
       ))}
     </>
   );
