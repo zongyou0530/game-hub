@@ -86,7 +86,8 @@ function setGameTab(tab){
  $$(".game-detail-tab").forEach(b=>b.classList.toggle("active",b.dataset.gameTab===tab));
  $$(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
 }
-function showModal(id){const modal=$("#"+id);if(!modal)return;clearTimeout(modal._closeTimer);modal.classList.add("open");modal.setAttribute("aria-hidden","false")}\nfunction openGame(i){
+function showModal(id){const modal=$("#"+id);if(!modal)return;clearTimeout(modal._closeTimer);modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function openGame(i){
  const g=data.games[i];if(!g)return;activeGame=g;
  if(g.qrcode)preloadQrImage(g.qrcode);
  $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
