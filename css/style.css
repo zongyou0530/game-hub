@@ -1059,3 +1059,30 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 .hero-title-root{ margin-left:auto!important; margin-right:auto!important; text-align:center!important; }
 .hero-title-root h2{ letter-spacing:.10em!important; text-align:center!important; }
 .hero-title-root .tech-text{ margin-inline:auto!important; }
+
+
+/* BUILD 10 — restore React Bits Gradient ASCII defaults and fade into black earlier */
+.hero-pattern-layer{
+  opacity:.92!important;
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 20%,
+    rgba(0,0,0,.88) 34%,
+    rgba(0,0,0,.55) 46%,
+    rgba(0,0,0,.18) 57%,
+    transparent 66%
+  )!important;
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 20%,
+    rgba(0,0,0,.88) 34%,
+    rgba(0,0,0,.55) 46%,
+    rgba(0,0,0,.18) 57%,
+    transparent 66%
+  )!important;
+}
+@media(max-width:640px){
+  .hero-pattern-layer{opacity:.86!important}
+}
