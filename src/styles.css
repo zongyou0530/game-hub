@@ -205,8 +205,9 @@ body, body *:not(svg):not(path):not(canvas) {
 }
 .logo-adjust-preview-label { color: #9ba8bb; font-size: 9px; letter-spacing: .16em; }
 .logo-adjust-preview-stage {
-  position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 0;
-  overflow: hidden; border: 1px solid rgba(225,239,255,.1); border-radius: 9px;
+  /* Match the real game card: 4:3 artwork, not the previous 16:9 preview. */
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; min-height: 0;
+  overflow: hidden; border: 1px solid rgba(225,239,255,.1); border-radius: 13px;
   background: linear-gradient(145deg,#1a2638,#090c12);
 }
 .logo-adjust-preview-stage .preview-cover-image {
@@ -214,18 +215,18 @@ body, body *:not(svg):not(path):not(canvas) {
 }
 .logo-adjust-preview-stage .preview-cover-shade {
   position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.02) 25%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.76) 100%);
+  background:linear-gradient(180deg,rgba(5,6,8,.02) 35%,rgba(5,6,8,.18) 58%,rgba(5,6,8,.88) 100%);
 }
 .logo-adjust-preview-stage #g-cover-preview-empty {
   position:absolute;inset:0;display:grid;place-items:center;
   color:rgba(220,230,245,.22);font-size:10px;letter-spacing:.18em;
 }
 .logo-adjust-preview-stage .preview-game-logo {
-  position:absolute;left:16px;bottom:14px;z-index:2;
-  width:auto;max-width:calc(100% - 44px);max-height:100px;
-  height:var(--preview-logo-size,52px);object-fit:contain;object-position:left center;
+  position:absolute;left:17px;right:17px;bottom:15px;z-index:2;
+  width:auto;max-width:min(78%,260px);height:auto;
+  max-height:var(--preview-logo-size,52px);object-fit:contain;object-position:left bottom;
   transform:translate(var(--preview-logo-x,0px),var(--preview-logo-y,0px));
-  filter:drop-shadow(0 3px 12px rgba(0,0,0,.8));
+  filter:drop-shadow(0 3px 12px #000c);
 }
 .logo-adjust-preview-stage #g-logo-preview-empty {
   position:absolute;left:16px;bottom:24px;z-index:2;
@@ -238,6 +239,7 @@ body, body *:not(svg):not(path):not(canvas) {
 @media (max-width: 640px) {
   .game-card-logo { max-height: min(var(--game-logo-size,52px),44px) !important; }
   .logo-adjust-preview-stage { min-height: 0; }
+  .logo-adjust-preview-stage .preview-game-logo { max-height: min(var(--preview-logo-size,52px),44px); }
 }
 
 
