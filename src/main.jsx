@@ -1,150 +1,87 @@
-import React, { useLayoutEffect } from "react";
-import { createRoot, createPortal } from "react-dom/client";
-import { GlassButton } from "./components/liquid-glass/glass-button";
-import { GlassLayer, GlassStyles } from "./components/liquid-glass/glass-layer";
+import React from "react";
+import { createRoot } from "react-dom/client";
+import SpecularButton from "./components/specular-button/SpecularButton";
 import ParticleText from "../js/components/ParticleText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
 import "./styles.css";
 
-function PortalGlass({ host, tint = 0, pull = true, blur = 10 }) {
-  useLayoutEffect(() => {
-    const canvas = host.querySelector(":scope > canvas");
-    if (canvas && host.firstChild !== canvas) host.insertBefore(canvas, host.firstChild);
-  }, [host]);
-  return createPortal(
-    <GlassLayer material="clear" tint={tint} blur={blur} pull={pull} live />,
-    host
-  );
-}
-
 const roots = new WeakMap();
 
-function mountGlassButton(element, props = {}) {
+function mountGameHubGlassButton(element, props = {}) {
   if (!element) return false;
   const previous = roots.get(element);
   if (previous) previous.unmount();
-
   const root = createRoot(element);
   roots.set(element, root);
-
   const {
     children = "",
     className = "",
     size = "md",
     onClick,
-    radius,
-    blur,
-    tintOpacity,
+    radius = 16,
+    blur = 0,
+    tintOpacity = 0.035,
     baseColor,
-    lineColor,
-    textColor,
-    intensity,
+    lineColor = "#dcecff",
+    textColor = "#f5f8ff",
+    intensity = 1.1,
     ...buttonProps
   } = props;
-
   root.render(
-    <GlassButton
-      material="clear"
-      tint={0}
-      pull
-      size={["sm", "md", "lg", "xl"].includes(size) ? size : "md"}
-      className={`gh-glass-button ${className}`}
+    <SpecularButton
+      size={["sm", "md", "lg"].includes(size) ? size : "md"}
+      radius={radius}
+      blur={blur}
+      tintOpacity={tintOpacity}
+      baseColor={baseColor}
+      lineColor={lineColor}
+      textColor={textColor}
+      intensity={intensity}
+      className={"gh-glass-button " + className}
       onClick={onClick}
       {...buttonProps}
     >
       {children}
-    </GlassButton>
+    </SpecularButton>
   );
   return true;
 }
 
 function HomeButton() {
   return (
-    <GlassButton
-      material="clear"
-      tint={0}
+    <SpecularButton
       size="md"
-      pull
+      radius={14}
+      tintOpacity={0.035}
       className="gh-glass-button personal-home-button"
       aria-label="回到首頁"
       title="回到首頁"
       onClick={() => {
         window.location.href = "https://zongyou0530.github.io/yooouwazzup/v2/";
       }}
-      icon={
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      }
-      iconPosition="start"
-    />
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </SpecularButton>
   );
 }
 
 function AdminButton() {
   return (
-    <GlassButton
+    <SpecularButton
       id="admin-open"
-      material="clear"
-      tint={0}
       size="md"
-      pull
-      className="gh-glass-button admin-trigger" aria-label="管理內容"
+      radius={14}
+      tintOpacity={0.035}
+      className="gh-glass-button admin-trigger"
+      aria-label="管理內容"
     >
       <span className="admin-trigger-content">
         <span className="admin-dot" />
         <span>管理內容</span>
       </span>
-    </GlassButton>
-  );
-}
-
-
-function GlassMounts() {
-  const [, forceScan] = React.useReducer((n) => n + 1, 0);
-  const targets = React.useRef(new Set());
-
-  React.useEffect(() => {
-    const scan = () => {
-      let changed = false;
-      const selector = "button, a.button, label.button";
-      document.querySelectorAll(selector).forEach((host) => {
-        if (
-          host.closest("#admin-open-root, #personal-home-root, .glass-button-mount") ||
-          host.hasAttribute("data-no-glass") ||
-          targets.current.has(host)
-        ) return;
-        host.setAttribute("data-glass-host", "");
-        targets.current.add(host);
-        changed = true;
-      });
-
-      const search = document.querySelector(".search-box");
-      if (search && !targets.current.has(search)) {
-        search.setAttribute("data-glass-host", "");
-        targets.current.add(search);
-        changed = true;
-      }
-
-      if (changed) forceScan();
-    };
-
-    scan();
-    const observer = new MutationObserver((records) => {
-      if (records.some((record) => record.addedNodes.length || record.removedNodes.length)) scan();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <>
-      <GlassStyles />
-      {[...targets.current].map((host, index) => (
-        <PortalGlass key={index} host={host} tint={0} blur={10} pull={!host.classList.contains("search-box")} />
-      ))}
-    </>
+    </SpecularButton>
   );
 }
 
@@ -154,19 +91,14 @@ function App() {
     const adminRoot = document.getElementById("admin-open-root");
     if (homeRoot) createRoot(homeRoot).render(<HomeButton />);
     if (adminRoot) createRoot(adminRoot).render(<AdminButton />);
-
-    window.mountGameHubGlassButton = mountGlassButton;
-
-    return () => {
-      delete window.mountGameHubGlassButton;
-    };
+    window.mountGameHubGlassButton = mountGameHubGlassButton;
+    return () => { delete window.mountGameHubGlassButton; };
   }, []);
-
-  return <GlassMounts />;
+  return null;
 }
 
 const appRoot = document.createElement("div");
-appRoot.id = "liquid-glass-react-root";
+appRoot.id = "specular-react-root";
 document.body.appendChild(appRoot);
 createRoot(appRoot).render(<App />);
 
