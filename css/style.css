@@ -1145,3 +1145,15 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 .hero-title-root .particle-text{height:100%;min-height:180px;width:100%;overflow:visible}
 .hero-title-root .particle-text__canvas{pointer-events:auto}
 @media(max-width:640px){.hero-title-root{height:190px;min-height:190px}.hero-title-root .particle-text{min-height:190px}}
+
+/* BUILD 21 — visually normalize logos by their visible alpha bounds */
+.game-card-content{left:14px!important;right:14px!important;bottom:13px!important;gap:12px!important;align-items:center!important;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;transform:none!important}
+.game-card-logo-frame{position:relative;display:block;flex:1 1 auto;width:min(82%,260px);max-width:calc(100% - 42px);height:48px;min-width:0;overflow:hidden;isolation:isolate}
+.game-card-logo{position:absolute!important;left:0!important;top:0!important;display:block!important;max-width:none!important;max-height:none!important;width:auto;height:auto;object-fit:fill!important;object-position:center!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 2px 7px rgba(0,0,0,.72))!important;transform-origin:top left;will-change:transform}
+.game-card-open{flex:0 0 28px!important;width:28px!important;height:28px!important;margin:0!important}
+.game-card:hover .game-card-content{background:transparent!important;border-color:transparent!important;transform:none!important}
+@media(max-width:560px){
+ .game-card-content{left:10px!important;right:10px!important;bottom:10px!important;gap:8px!important}
+ .game-card-logo-frame{height:38px;width:min(82%,220px);max-width:calc(100% - 36px)}
+ .game-card-open{width:25px!important;height:25px!important;flex-basis:25px!important}
+}
