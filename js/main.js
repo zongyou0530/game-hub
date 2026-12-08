@@ -189,9 +189,9 @@ function refreshGameLogoPreview(){
  img.style.setProperty("--preview-logo-size",size+"px");
  img.style.setProperty("--preview-logo-x",x+"px");
  img.style.setProperty("--preview-logo-y",y+"px");
- $("#g-logo-size-value").textContent=size+" px";
- $("#g-logo-x-value").textContent=(x>0?"+":"")+x+" px";
- $("#g-logo-y-value").textContent=(y>0?"+":"")+y+" px";
+ const sizeValue=$("#g-logo-size-value");if(sizeValue)sizeValue.textContent=size+" px";
+ const xValue=$("#g-logo-x-value");if(xValue)xValue.textContent=(x>0?"+":"")+x+" px";
+ const yValue=$("#g-logo-y-value");if(yValue)yValue.textContent=(y>0?"+":"")+y+" px";
 }
 ["g-logo-size","g-logo-x","g-logo-y"].forEach(id=>$("#"+id).addEventListener("input",refreshGameLogoPreview));
 $("#g-logo-file").addEventListener("change",refreshGameLogoPreview);
