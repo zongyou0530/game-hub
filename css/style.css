@@ -1052,3 +1052,10 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   .hero-title-root{width:100%!important;margin-inline:auto!important}
   .hero-content .hero-kicker{width:100%}
 }
+
+
+/* BUILD 09 — enforce centered title and visible tracking after legacy overrides */
+.hero-content{ text-align:center!important; align-items:center!important; }
+.hero-title-root{ margin-left:auto!important; margin-right:auto!important; text-align:center!important; }
+.hero-title-root h2{ letter-spacing:.10em!important; text-align:center!important; }
+.hero-title-root .tech-text{ margin-inline:auto!important; }
