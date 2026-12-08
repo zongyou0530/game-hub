@@ -12,7 +12,7 @@ function PortalGlass({ host, tint = 0, pull = true, blur = 0 }) {
     if (canvas && host.firstChild !== canvas) host.insertBefore(canvas, host.firstChild);
   }, [host]);
   return createPortal(
-    <GlassLayer material="clear" tint={tint} blur={blur} pull={pull} />,
+    <GlassLayer material="clear" tint={tint} blur={blur} pull={pull} live />,
     host
   );
 }
