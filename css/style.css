@@ -1138,3 +1138,10 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
     )!important;
   }
 }
+
+ 
+/* ParticleText hero title mount */
+.hero-title-root{position:relative;width:100%;height:clamp(180px,26vw,300px);min-height:180px;display:flex;align-items:center;justify-content:center;overflow:visible;color:#e8f1ff}
+.hero-title-root .particle-text{height:100%;min-height:180px;width:100%;overflow:visible}
+.hero-title-root .particle-text__canvas{pointer-events:auto}
+@media(max-width:640px){.hero-title-root{height:190px;min-height:190px}.hero-title-root .particle-text{min-height:190px}}
