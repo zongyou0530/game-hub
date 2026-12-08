@@ -47,11 +47,11 @@ function fitGameCardLogos(){
    }catch{minX=0;minY=0;maxX=w-1;maxY=h-1}
    const boxW=Math.max(1,maxX-minX+1),boxH=Math.max(1,maxY-minY+1);
    const frameW=Math.max(1,frame.clientWidth),frameH=Math.max(1,frame.clientHeight);
-   const scale=Math.min((frameH-8)/boxH,(frameW-8)/boxW);
+   const scale=Math.max(0.01,Math.min((frameH-6)/boxH,(frameW-8)/boxW));
    const adjustX=Number.parseFloat(frame.style.getPropertyValue("--game-logo-x"))||0;
    const adjustY=Number.parseFloat(frame.style.getPropertyValue("--game-logo-y"))||0;
-   const x=(frameW-boxW*scale)/2-minX*scale+adjustX;
-   const y=(frameH-boxH*scale)/2-minY*scale+adjustY;
+   const x=-minX*scale+adjustX;
+   const y=frameH-4-(minY+boxH)*scale+adjustY;
    img.style.width=(w*scale)+"px";img.style.height=(h*scale)+"px";
    img.style.transform="translate("+x+"px,"+y+"px)";
   };
@@ -68,7 +68,7 @@ function renderGames(){
   const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||52)));
   const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
   const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
-  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-frame-height:'+Math.min(64,logoSize)+'px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
+  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-frame-height:48px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
   const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
   return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
@@ -133,9 +133,9 @@ function openGame(i){
  $("#modal-player-id").textContent=g.player_id||"未提供";
  $("#modal-cover").innerHTML=(g.cover?`<img src="${safe(assetPath(g.cover))}" alt="">`:`<span class="modal-cover-fallback">${safe(g.name)}</span>`)+ '<div class="modal-cover-shade"></div>';
  $("#modal-actions").innerHTML=`${g.invite_url?`<span class="glass-button-mount" id="modal-invite-mount"><a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a></span>`:""}${g.qrcode?`<span class="glass-button-mount" id="modal-qr-mount"><button class="button button-quiet" id="show-qr" type="button">顯示 QR Code</button></span>`:""}`;
- $("#modal-qr-wrap").hidden=true;
+ $("#modal-qr-wrap").hidden=true;$("#modal-qr-wrap").classList.remove("is-visible");
  if(g.invite_url&&window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-invite-mount"),{children:"加入好友 ↗",className:"gh-glass-button",size:"md",radius:999,blur:18,tintOpacity:.1,baseColor:"#111821",lineColor:"#dcecff",textColor:"#f5f8ff",intensity:1.15,onClick:()=>window.open(g.invite_url,"_blank","noopener,noreferrer")});
- if(g.qrcode){const showQr=()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false};if(window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-qr-mount"),{children:"顯示 QR Code",className:"gh-glass-button gh-glass-button-secondary",size:"md",radius:999,blur:18,tintOpacity:.07,baseColor:"#171a21",lineColor:"#ffffff",textColor:"#e8edf5",onClick:showQr});else $("#modal-actions").querySelector("#show-qr").addEventListener("click",showQr)}
+ if(g.qrcode){const showQr=()=>{const wrap=$("#modal-qr-wrap");$("#modal-qr").src=g.qrcode;wrap.hidden=false;wrap.classList.remove("is-visible");requestAnimationFrame(()=>wrap.classList.add("is-visible"))};if(window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-qr-mount"),{children:"顯示 QR Code",className:"gh-glass-button gh-glass-button-secondary",size:"md",radius:999,blur:18,tintOpacity:.07,baseColor:"#171a21",lineColor:"#ffffff",textColor:"#e8edf5",onClick:showQr});else $("#modal-actions").querySelector("#show-qr").addEventListener("click",showQr)}
  const hasMinecraftContent=/minecraft/i.test(g.name);
  $('[data-game-tab="journal"]').hidden=!hasMinecraftContent;
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
