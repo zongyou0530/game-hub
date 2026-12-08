@@ -526,7 +526,7 @@ body:after{
   border:1px solid rgba(224,237,255,.17);border-radius:19px;
   background:linear-gradient(145deg,#1a202b,#0d1118);
   box-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07);
-  transform:perspective(1100px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(0);
+  transform:perspective(800px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(0);
   transform-style:preserve-3d;
   transition:transform .48s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .4s;
   animation:card-arrive .7s cubic-bezier(.2,.75,.2,1) both;
@@ -572,7 +572,7 @@ body:after{
 .game-card:focus-visible{outline:2px solid #d2eaff;outline-offset:5px}
 @media(hover:hover) and (pointer:fine){
  .game-card:hover{
-  transform:perspective(1100px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(-7px) scale(1.018);
+  transform:perspective(800px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) translateY(-7px) scale(1.018);
   border-color:rgba(208,231,255,.58);
   box-shadow:0 28px 65px rgba(0,0,0,.48),0 0 36px rgba(103,155,211,.12),inset 0 1px 0 rgba(255,255,255,.18);
  }
