@@ -256,16 +256,7 @@ body, body *:not(svg):not(path):not(canvas) {
 }
 
 
-/* Liquid Glass Button: keep the official WebGL material in control.
-   Do not paint a second CSS glass layer over the canvas. */
-.gh-glass-button{
-  min-width:0;
-  border-color:rgba(255,255,255,.16)!important;
-  box-shadow:0 8px 28px rgba(0,0,0,.24)!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-.gh-glass-button:hover{filter:brightness(1.08)}
+/* Buttons are rendered by the React Bits Specular Button component. */
 
 
 /* BUILD 2026.12.08-17 — align the blue-to-black transition with the search field; keep the library clear. */
