@@ -1229,3 +1229,20 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 @media(prefers-reduced-motion:reduce){
   .qr-wrap{transition-duration:.01ms!important}
 }
+
+/* Specular Button owns its only rim; remove old legacy control borders/frost. */
+#personal-home-root .personal-home-button,
+#admin-open-root .admin-trigger,
+.modal-actions .gh-glass-button {
+  border: 0 !important;
+  outline: 0 !important;
+  background: rgba(255,255,255,.035) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  backdrop-filter: blur(2px) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+}
+#admin-open-root .admin-trigger:hover,
+#personal-home-root .personal-home-button:hover {
+  border: 0 !important;
+  background: rgba(255,255,255,.045) !important;
+}
