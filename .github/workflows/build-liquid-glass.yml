@@ -1,0 +1,45 @@
+name: Build Liquid Glass frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "src/**"
+      - "js/components/**"
+      - "css/**"
+      - "package.json"
+      - "vite.config.js"
+      - "scripts/**"
+      - ".github/workflows/build-liquid-glass.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build React 19 + Tailwind v4
+        run: npm run build
+      - name: Commit static production build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html liquid-assets assets data css js cloudflare package-lock.json
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "Build Game Hub React 19 frontend"
+            git push
+          fi
