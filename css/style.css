@@ -736,3 +736,63 @@ body:after{
 .library-section>.game-grid{position:relative;z-index:1}
 @media(max-width:640px){.library-section{padding-top:12px}.library-hero{min-height:300px;margin:8px 0 23px;border-radius:19px}.hero-content{padding:35px 21px}.hero-title-root{height:108px}.hero-subtitle{font-size:11px;margin:0 0 17px 3px}.hero-kicker{font-size:9px;margin-left:3px}.hero-tools .search-box{height:43px}}
 
+
+
+/* 2026-12-08 · Remove the framed hero panel; let Pattern Waves fill the hero */
+.library-hero{
+  min-height:370px;
+  margin:8px 0 34px;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.hero-pattern-layer{
+  inset:0;
+  z-index:0;
+  opacity:1;
+  overflow:hidden;
+}
+.hero-pattern-layer:after{
+  content:none;
+  display:none;
+}
+.hero-content{
+  z-index:1;
+  padding:48px clamp(24px,6vw,78px);
+}
+.hero-title-root{
+  width:min(720px,100%);
+  height:164px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.hero-title-root .tech-text{
+  display:block;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+@media(max-width:640px){
+  .library-hero{
+    min-height:300px;
+    margin:8px 0 23px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+  .hero-content{padding:35px 21px}
+  .hero-title-root{
+    width:100%;
+    height:116px;
+    background:transparent;
+    border:0;
+    border-radius:0;
+    box-shadow:none;
+  }
+}
