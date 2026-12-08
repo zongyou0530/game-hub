@@ -28,10 +28,6 @@
   transition: filter .25s ease, transform .25s ease;
 }
 
-.gh-glass-button:hover {
-  filter: brightness(1.12);
-}
-
 .gh-glass-button:focus-visible {
   outline: 2px solid rgba(177, 210, 255, .85);
   outline-offset: 3px;
