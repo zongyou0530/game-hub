@@ -44,7 +44,11 @@ function renderGames(){
    const r=el.getBoundingClientRect();
    el.style.setProperty("--spotlight-x",(e.clientX-r.left)+"px");
    el.style.setProperty("--spotlight-y",(e.clientY-r.top)+"px");
+   const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+   el.style.setProperty("--tilt-x",(px*5).toFixed(2)+"deg");
+   el.style.setProperty("--tilt-y",(-py*5).toFixed(2)+"deg");
   });
+  el.addEventListener("pointerleave",()=>{el.style.setProperty("--tilt-x","0deg");el.style.setProperty("--tilt-y","0deg")});
  });
 }
 function renderVideos(){
@@ -90,9 +94,10 @@ function openGame(i){
  $("#modal-description").textContent=g.description||"";
  $("#modal-player-id").textContent=g.player_id||"未提供";
  $("#modal-cover").innerHTML=(g.cover?`<img src="${safe(assetPath(g.cover))}" alt="">`:`<span class="modal-cover-fallback">${safe(g.name)}</span>`)+ '<div class="modal-cover-shade"></div>';
- $("#modal-actions").innerHTML=`${g.invite_url?`<a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a>`:""}${g.qrcode?`<button class="button button-quiet" id="show-qr">顯示 QR Code</button>`:""}`;
+ $("#modal-actions").innerHTML=`${g.invite_url?`<span class="glass-button-mount" id="modal-invite-mount"><a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a></span>`:""}${g.qrcode?`<span class="glass-button-mount" id="modal-qr-mount"><button class="button button-quiet" id="show-qr" type="button">顯示 QR Code</button></span>`:""}`;
  $("#modal-qr-wrap").hidden=true;
- if(g.qrcode)$("#modal-actions").querySelector("#show-qr").addEventListener("click",()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false});
+ if(g.invite_url&&window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-invite-mount"),{children:"加入好友 ↗",className:"gh-glass-button",size:"md",radius:999,blur:18,tintOpacity:.1,baseColor:"#111821",lineColor:"#dcecff",textColor:"#f5f8ff",intensity:1.15,onClick:()=>window.open(g.invite_url,"_blank","noopener,noreferrer")});
+ if(g.qrcode){const showQr=()=>{$("#modal-qr").src=g.qrcode;$("#modal-qr-wrap").hidden=false};if(window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-qr-mount"),{children:"顯示 QR Code",className:"gh-glass-button gh-glass-button-secondary",size:"md",radius:999,blur:18,tintOpacity:.07,baseColor:"#171a21",lineColor:"#ffffff",textColor:"#e8edf5",onClick:showQr});else $("#modal-actions").querySelector("#show-qr").addEventListener("click",showQr)}
  const hasMinecraftContent=/minecraft/i.test(g.name);
  $('[data-game-tab="journal"]').hidden=!hasMinecraftContent;
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
@@ -108,7 +113,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")$(".modal-backdrop.o
 $("#copy-id").addEventListener("click",async()=>{if(!activeGame?.player_id)return toast("沒有可複製的玩家 ID");try{await navigator.clipboard.writeText(activeGame.player_id);toast("玩家 ID 已複製")}catch{toast("瀏覽器不允許複製，請手動選取")}});
 $("#game-search").addEventListener("input",renderGames);
 $("[data-nav]").forEach(a=>a.addEventListener("click",()=>{$("[data-nav]").forEach(x=>x.classList.toggle("active",x===a))}));
-$("#admin-open").addEventListener("click",async()=>{if(!adminSession){location.href=API_BASE+"/auth/login";return}const modal=$("#admin-modal"),loading=$("#admin-loading");loading.hidden=false;modal.classList.add("open");try{await api("/api/me");const cloud=await api("/api/data");data={games:cloud.games,videos:cloud.videos,logs:cloud.logs||[],profile:cloud.profile};renderAll();preloadGameQrs();refreshAdmin();loading.hidden=true}catch(e){modal.classList.remove("open");sessionStorage.removeItem("gamehub-session");adminSession="";toast("登入已失效，請重新登入");location.href=API_BASE+"/auth/login"}});
+$("#admin-open-root").addEventListener("click",async(event)=>{if(!event.target.closest("button"))return;if(!adminSession){location.href=API_BASE+"/auth/login";return}const modal=$("#admin-modal"),loading=$("#admin-loading");loading.hidden=false;modal.classList.add("open");try{await api("/api/me");const cloud=await api("/api/data");data={games:cloud.games,videos:cloud.videos,logs:cloud.logs||[],profile:cloud.profile};renderAll();preloadGameQrs();refreshAdmin();loading.hidden=true}catch(e){modal.classList.remove("open");sessionStorage.removeItem("gamehub-session");adminSession="";toast("登入已失效，請重新登入");location.href=API_BASE+"/auth/login"}});
 $("#admin-logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch{}sessionStorage.removeItem("gamehub-session");adminSession="";closeModal("admin-modal");toast("已登出管理帳號")});
 $(".admin-tab").forEach(b=>b.addEventListener("click",()=>{$(".admin-tab").forEach(x=>x.classList.toggle("active",x===b));$(".admin-pane").forEach(x=>x.classList.remove("active"));$("#pane-"+b.dataset.tab).classList.add("active")}));
 function refreshAdmin(){ $("#admin-journal-list").innerHTML=(data.logs||[]).map((log,i)=>`<div class="admin-row"><span>${safe(log.date)} · ${safe(log.title)}</span><button data-edit-journal="${i}">編輯</button><button class="delete" data-delete-journal="${i}">刪除</button></div>`).join("")||"<div class=empty-state>尚無每日進度</div>";$("#admin-game-list").innerHTML=data.games.map((g,i)=>`<div class="admin-row"><span>${safe(g.name)} <small>· ${safe(g.category)}</small></span><button data-edit-game="${i}">編輯</button><button class="delete" data-delete-game="${i}">刪除</button></div>`).join("")||"<div class='empty-state'>尚無遊戲</div>";$("#admin-video-list").innerHTML=data.videos.map((v,i)=>`<div class="admin-row"><span>${safe(v.title)}</span><button data-edit-video="${i}">編輯</button><button class="delete" data-delete-video="${i}">刪除</button></div>`).join("")||"<div class='empty-state'>尚無影片</div>";$("#p-name").value=data.profile.name||"";$("#p-avatar").value=data.profile.avatar||"";$("#p-bio").value=data.profile.bio||"";$("#p-social").value=(data.profile.social||[]).map(s=>`${s.name} | ${s.url}`).join("\n")}
