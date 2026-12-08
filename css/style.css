@@ -1086,3 +1086,55 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 @media(max-width:640px){
   .hero-pattern-layer{opacity:.86!important}
 }
+
+
+/* BUILD 11 — earlier fade into black + readable account handle */
+.hero-pattern-layer{
+  -webkit-mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 12%,
+    rgba(0,0,0,.88) 25%,
+    rgba(0,0,0,.54) 38%,
+    rgba(0,0,0,.16) 49%,
+    transparent 58%
+  )!important;
+  mask-image:linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 12%,
+    rgba(0,0,0,.88) 25%,
+    rgba(0,0,0,.54) 38%,
+    rgba(0,0,0,.16) 49%,
+    transparent 58%
+  )!important;
+}
+.hero-kicker{
+  color:#f0f5ff!important;
+  text-shadow:
+    0 2px 5px rgba(0,0,0,.98),
+    0 0 12px rgba(0,0,0,.92),
+    0 0 22px rgba(0,0,0,.55)!important;
+}
+@media(max-width:640px){
+  .hero-pattern-layer{
+    -webkit-mask-image:linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 10%,
+      rgba(0,0,0,.86) 24%,
+      rgba(0,0,0,.48) 39%,
+      rgba(0,0,0,.12) 51%,
+      transparent 60%
+    )!important;
+    mask-image:linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 10%,
+      rgba(0,0,0,.86) 24%,
+      rgba(0,0,0,.48) 39%,
+      rgba(0,0,0,.12) 51%,
+      transparent 60%
+    )!important;
+  }
+}
