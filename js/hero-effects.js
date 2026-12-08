@@ -35,7 +35,7 @@ const mount = (root, Component, props) => {
     await waitForRuntime();
 
     try {
-      const TechText = await compileComponent("./js/components/TechText.jsx?v=20261208-09", "TechText");
+      const TechText = await compileComponent("./js/components/TechText.jsx?v=20261208-10", "TechText");
       mount(titleRoot, TechText, {
         text: "遊戲庫",
         fontFamily: "'Noto Sans TC',sans-serif",
@@ -72,24 +72,24 @@ const mount = (root, Component, props) => {
     }
 
     try {
-      const GradientASCII = await compileComponent("./js/components/GradientASCII.jsx?v=20261208-09", "GradientASCII");
+      const GradientASCII = await compileComponent("./js/components/GradientASCII.jsx?v=20261208-10", "GradientASCII");
       mount(backgroundRoot, GradientASCII, {
         colors: ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"],
         shape: "horizon",
-        characters: " .:-=+*#%@",
-        cellSize: 17,
-        density: 0.78,
-        glyphOpacity: 0.72,
-        glow: 0.16,
-        depthOfField: 0.18,
-        flicker: 0.12,
-        softness: 0.68,
-        scale: 1.05,
-        flow: 0.3,
-        speed: 0.32,
-        gradientOpacity: 0.58,
-        grain: 0.035,
-        variation: 0.12,
+        characters: " =+xX0S8#@",
+        cellSize: 18,
+        density: 0.8,
+        glyphOpacity: 0.85,
+        glow: 0.2,
+        depthOfField: 0,
+        flicker: 0.2,
+        softness: 0.5,
+        scale: 1,
+        flow: 0.5,
+        speed: 1,
+        gradientOpacity: 0.9,
+        grain: 0.08,
+        variation: 0,
         mouseInteraction: true,
         scrambleRadius: 0.12,
         clickEffect: "wave",
