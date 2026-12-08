@@ -61,13 +61,17 @@ function renderVideos(){
 function renderProfile(){/* Profile data remains available in content management for future site sections. */}
 function renderAll(){renderGames();renderVideos();renderLogs();renderProfile()}
 function renderLogs(){
- const disclosure=$("#journal-disclosure"),toggle=$("#journal-toggle");
+ // The redesign moved the journal into the Minecraft detail view.
+ // Keep this legacy renderer safe when the old homepage journal nodes are absent.
+ const disclosure=$("#journal-disclosure"),toggle=$("#journal-toggle"),list=$("#journal-list");
+ if(!disclosure||!toggle||!list)return;
  const logs=[...(data.logs||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
- $("#journal-count").textContent=logs.length?`· ${logs.length} 篇`:"";
+ const count=$("#journal-count");
+ if(count)count.textContent=logs.length?`· ${logs.length} 篇`:"";
  toggle.hidden=!logs.length;
  if(!logs.length)disclosure.open=true;
- disclosure.ontoggle=()=>{toggle.querySelector(".journal-toggle-label").textContent=disclosure.open?"收合遊戲日誌":"查看全部日誌"};
- $("#journal-list").innerHTML=logs.length?logs.map((log,index)=>{
+ disclosure.ontoggle=()=>{const label=toggle.querySelector(".journal-toggle-label");if(label)label.textContent=disclosure.open?"收合遊戲日誌":"查看全部日誌"};
+ list.innerHTML=logs.length?logs.map((log,index)=>{
   const images=(log.images||[]).map(src=>'<img src="'+safe(src)+'" alt="遊戲截圖" loading="lazy">').join("");
   const id=youtubeId(log.video_url||"");
   const video=id?'<div class="journal-video"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="'+safe(log.title)+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'<div class="journal-video journal-video-empty"></div>';
