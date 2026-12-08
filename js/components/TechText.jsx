@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import './TechText.css';
+import '../../css/tech-text.css';
 
 const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const FALLOFF_STEPS = 8;
