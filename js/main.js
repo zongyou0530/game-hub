@@ -183,61 +183,42 @@ function closeModal(id){
  const card=modal.querySelector(".game-modal-card");
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(card&&!reduce&&activeGameOrigin){
-  // Snapshot the card at its exact on-screen position. Animating this independent
-  // clone avoids transform/opacity hand-off glitches on the live modal element.
-  const rect=card.getBoundingClientRect(),origin=activeGameOrigin;
-  const clone=card.cloneNode(true);
-  clone.removeAttribute("id");
-  clone.setAttribute("aria-hidden","true");
-  Object.assign(clone.style,{
-   position:"fixed",left:rect.left+"px",top:rect.top+"px",
-   width:rect.width+"px",height:rect.height+"px",
-   maxWidth:"none",maxHeight:"none",margin:"0",
-   zIndex:"10001",transform:"none",transformOrigin:"top left",
-   overflow:"hidden",pointerEvents:"none",opacity:"1",
-   animation:"none",transition:"none",willChange:"transform",
-   borderRadius:getComputedStyle(card).borderRadius
-  });
-  document.body.appendChild(clone);
-  clone.querySelectorAll("button,input,textarea,select,a").forEach(el=>{
-   el.setAttribute("tabindex","-1");
-   if("disabled" in el)el.disabled=true;
-  });
-  if(gameMorphAnimation){
-   gameMorphAnimation.onfinish=null;
-   gameMorphAnimation.cancel();
-   gameMorphAnimation=null;
+  // Animate the real card back to its source. No detached clone or opacity hand-off.
+  const visualRect=card.getBoundingClientRect();
+  if(gameMorphAnimation){gameMorphAnimation.onfinish=null;gameMorphAnimation.cancel();gameMorphAnimation=null;}
+  const baseRect=card.getBoundingClientRect(),origin=activeGameOrigin;
+  if(baseRect.width&&baseRect.height){
+   const fromX=visualRect.left-baseRect.left,fromY=visualRect.top-baseRect.top;
+   const fromSX=visualRect.width/baseRect.width,fromSY=visualRect.height/baseRect.height;
+   const toX=origin.left-baseRect.left,toY=origin.top-baseRect.top;
+   const toSX=origin.width/baseRect.width,toSY=origin.height/baseRect.height;
+   card.style.transformOrigin="top left";
+   card.style.willChange="transform";
+   modal.classList.add("is-closing");
+   gameCloseAnimation=card.animate(
+    [
+     {transform:`translate3d(${fromX}px,${fromY}px,0) scale(${fromSX},${fromSY})`,borderRadius:getComputedStyle(card).borderRadius},
+     {transform:`translate3d(${toX}px,${toY}px,0) scale(${toSX},${toSY})`,borderRadius:"14px"}
+    ],
+    {duration:760,easing:"cubic-bezier(.62,0,.88,.42)",fill:"forwards"}
+   );
+   const complete=()=>{
+    if(!gameCloseAnimation)return;
+    gameCloseAnimation=null;
+    card.style.transform="";
+    card.style.transformOrigin="";
+    card.style.willChange="";
+    finishCloseModal(id);
+    activeGameOrigin=null;gameClosing=false;
+   };
+   gameCloseAnimation.onfinish=complete;
+   gameCloseAnimation.oncancel=complete;
+   return;
   }
-  card.style.setProperty("opacity","0","important");
-  const dx=origin.left-rect.left,dy=origin.top-rect.top;
-  const sx=origin.width/rect.width,sy=origin.height/rect.height;
-  const duration=Math.max(420,Math.min(760,Math.hypot(dx,dy)*.55+360));
-  gameCloseClone=clone;
-  gameCloseAnimation=clone.animate(
-   [
-    {transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"17px"},
-    {transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:"14px"}
-   ],
-   {duration,easing:"cubic-bezier(.58,0,.88,.42)",fill:"forwards"}
-  );
-  const complete=()=>{
-   if(gameCloseClone!==clone)return;
-   clone.remove();
-   gameCloseClone=null;gameCloseAnimation=null;
-   card.style.removeProperty("opacity");
-   finishCloseModal(id);
-   activeGameOrigin=null;gameClosing=false;
-  };
-  gameCloseAnimation.onfinish=complete;
-  gameCloseAnimation.oncancel=complete;
-  return;
  }
- if(gameMorphAnimation){
-  gameMorphAnimation.onfinish=null;
-  gameMorphAnimation.cancel();
-  gameMorphAnimation=null;
- }
- if(card)card.style.opacity="";
+ if(gameMorphAnimation){gameMorphAnimation.onfinish=null;gameMorphAnimation.cancel();gameMorphAnimation=null;}
+ if(gameCloseAnimation){gameCloseAnimation.onfinish=null;gameCloseAnimation.oncancel=null;gameCloseAnimation.cancel();gameCloseAnimation=null;}
+ if(card){card.style.transform="";card.style.transformOrigin="";card.style.willChange="";}
  finishCloseModal(id);activeGameOrigin=null;gameClosing=false;
 }
 function finishCloseModal(id){
