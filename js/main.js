@@ -145,42 +145,70 @@ function openGame(i,sourceCard){
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
  setGameTab("info");
  showModal("game-modal");
- animateGameCardOpen();
+ requestAnimationFrame(()=>requestAnimationFrame(animateGameCardOpen));
 }
 $$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;showModal("video-modal")}
+function clearGameMorph(card){
+ if(gameMorphAnimation){gameMorphAnimation.onfinish=null;gameMorphAnimation.cancel();gameMorphAnimation=null;}
+ if(card){card.style.transform="none";card.style.transformOrigin="";card.style.willChange="";}
+}
 function animateGameCardOpen(){
  const card=$("#game-modal .game-modal-card");
  if(!card||!activeGameOrigin||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- card.style.transition="none";card.style.transform="none";card.style.transformOrigin="top left";
+ clearGameMorph(card);
+ card.style.transformOrigin="top left";
+ card.style.willChange="transform";
  const end=card.getBoundingClientRect(),start=activeGameOrigin;
  if(!end.width||!end.height)return;
  const dx=start.left-end.left,dy=start.top-end.top,sx=start.width/end.width,sy=start.height/end.height;
  gameMorphAnimation=card.animate(
-  [{transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")"},{transform:"translate(0,0) scale(1,1)"}],
-  {duration:680,easing:"cubic-bezier(.2,.78,.18,1)"}
+  [
+   {transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")"},
+   {transform:"translate3d(0,0,0) scale(1,1)"}
+  ],
+  {duration:760,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"}
  );
- gameMorphAnimation.onfinish=()=>{card.style.transform="none";card.style.transition="";card.style.transformOrigin="";gameMorphAnimation=null};
+ gameMorphAnimation.onfinish=()=>{
+  clearGameMorph(card);
+ };
 }
 function closeModal(id){
  const modal=$("#"+id);if(!modal)return;
- if(id==="game-modal"&&activeGameOrigin&&!gameClosing&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+ if(id==="game-modal"&&gameClosing)return;
+ if(id==="game-modal"&&activeGameOrigin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
   const card=modal.querySelector(".game-modal-card");
   if(card){
    gameClosing=true;
-   if(gameMorphAnimation){gameMorphAnimation.cancel();gameMorphAnimation=null;}
-   card.style.transition="none";card.style.transform="none";card.style.transformOrigin="top left";
-   const end=card.getBoundingClientRect(),start=activeGameOrigin;
-   const dx=start.left-end.left,dy=start.top-end.top,sx=start.width/end.width,sy=start.height/end.height;
+   if(gameMorphAnimation&&gameMorphAnimation.playState==="running"){
+    const opening=gameMorphAnimation;
+    opening.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+    opening.reverse();
+    return;
+   }
+   clearGameMorph(card);
+   card.style.transformOrigin="top left";
+   card.style.willChange="transform";
+   const end=card.getBoundingClientRect(),origin=activeGameOrigin;
+   const dx=origin.left-end.left,dy=origin.top-end.top,sx=origin.width/end.width,sy=origin.height/end.height;
    gameMorphAnimation=card.animate(
-    [{transform:"translate(0,0) scale(1,1)"},{transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")"}],
-    {duration:520,easing:"cubic-bezier(.65,0,.8,.25)"}
+    [
+     {transform:"translate3d(0,0,0) scale(1,1)"},
+     {transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")"}
+    ],
+    {duration:620,easing:"cubic-bezier(.7,0,.84,0)",fill:"both"}
    );
-   gameMorphAnimation.onfinish=()=>{card.style.transform="none";card.style.transition="";card.style.transformOrigin="";gameMorphAnimation=null;finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+   gameMorphAnimation.onfinish=()=>{
+    clearGameMorph(card);
+    finishCloseModal(id);
+    activeGameOrigin=null;
+    gameClosing=false;
+   };
    return;
   }
  }
  finishCloseModal(id);
+ if(id==="game-modal"){activeGameOrigin=null;gameClosing=false}
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
