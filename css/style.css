@@ -1651,3 +1651,100 @@ button,
     padding:0 14px!important;
   }
 }
+
+
+/* v1.0.9 — hard-disable blur on every button layer, including pseudo glass and specular effects */
+:where(
+  button,button::before,button::after,
+  .button,.button::before,.button::after,
+  .small-button,.small-button::before,.small-button::after,
+  .admin-trigger,.admin-trigger::before,.admin-trigger::after,
+  .admin-tab,.admin-tab::before,.admin-tab::after,
+  .admin-row button,.admin-row button::before,.admin-row button::after,
+  .filter-chip,.filter-chip::before,.filter-chip::after,
+  .game-detail-tab,.game-detail-tab::before,.game-detail-tab::after,
+  .game-card-open,.game-card-open::before,.game-card-open::after,
+  .modal-close,.modal-close::before,.modal-close::after,
+  .gh-glass-button,.gh-glass-button::before,.gh-glass-button::after,
+  .specular-button,.specular-button::before,.specular-button::after,
+  .personal-home-button,.personal-home-button::before,.personal-home-button::after,
+  .modal-actions [class*="specular"],.modal-actions [class*="specular"]::before,.modal-actions [class*="specular"]::after
+){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+:where(
+  button::before,.button::before,.small-button::before,
+  .admin-trigger::before,.admin-tab::before,.admin-row button::before,
+  .filter-chip::before,.game-detail-tab::before,.game-card-open::before,
+  .modal-close::before,.gh-glass-button::before,.specular-button::before,
+  .personal-home-button::before
+){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+:where(.specular-button__light,.specular-button__shine,.specular-button__reflection){
+  filter:none!important;
+  opacity:.2!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Modal cover: fixed full-bleed image area on desktop and mobile */
+#game-modal .game-modal-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  overflow:hidden!important;
+}
+#game-modal #modal-cover.modal-game-cover{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 clamp(220px,36vw,340px)!important;
+  width:100%!important;
+  height:clamp(220px,36vw,340px)!important;
+  min-width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+#game-modal #modal-cover.modal-game-cover>img{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  margin:0!important;
+  padding:0!important;
+}
+@media(max-width:640px){
+  #game-modal .game-modal-card{
+    width:calc(100vw - 20px)!important;
+    max-height:92dvh!important;
+  }
+  #game-modal #modal-cover.modal-game-cover{
+    flex-basis:clamp(190px,58vw,255px)!important;
+    height:clamp(190px,58vw,255px)!important;
+  }
+  #game-modal #modal-cover.modal-game-cover>img{
+    object-fit:cover!important;
+    object-position:center center!important;
+  }
+  #game-modal #modal-actions .gh-glass-button,
+  #game-modal #modal-actions .specular-button,
+  #game-modal #modal-actions button,
+  #game-modal #modal-actions a.button{
+    font-size:11px!important;
+    min-height:36px!important;
+    padding:0 13px!important;
+  }
+}
