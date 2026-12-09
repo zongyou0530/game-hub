@@ -198,8 +198,8 @@ function makeCoverGhost(source,cornerRadius){
   margin:"0",padding:"0",zIndex:"10001",pointerEvents:"none",
   transform:"none",opacity:"1",visibility:"visible",
   borderRadius:cornerRadius||getComputedStyle(source).borderRadius||"0px",
-  overflow:"hidden",clipPath:"inset(0 round "+(cornerRadius||"0px")+")",
-  boxSizing:"border-box",willChange:"left,top,width,height,border-radius,clip-path"
+  overflow:"hidden",
+  boxSizing:"border-box",willChange:"left,top,width,height,border-radius"
  });
  Object.assign(visual.style,{
   position:"absolute",inset:"0",display:"block",width:"100%",height:"100%",
