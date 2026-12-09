@@ -141,8 +141,7 @@ function showModal(id){
 }
 function openGame(i,sourceCard){
  const g=data.games[i];if(!g||gameTransitionState)return;
- const sourceVisual=sourceCard?.querySelector(".game-card-image,.game-card-fallback")||sourceCard;
- const origin=sourceCard?sourceCard.getBoundingClientRect():null;
+ const sourceVisual=sourceCard?.querySelector(".game-card-image,.game-card-fallback")||null;
  activeGame=g;gameClosing=false;
  if(g.qrcode)preloadQrImage(g.qrcode);
  $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
@@ -159,9 +158,12 @@ function openGame(i,sourceCard){
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
  setGameTab("info");
  const modal=$("#game-modal");
- const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"13px",modal,panel:null,shell:null};
- if(origin){
-  state.shell=makeLiveCoverShell(sourceVisual,sourceCard,state.sourceRadius,origin);
+ const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin:null,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"13px",modal,panel:null,shell:null};
+ if(sourceCard&&sourceVisual){
+  sourceCard.classList.add("is-transition-source");
+  const origin=sourceCard.getBoundingClientRect();
+  state.origin={left:origin.left,top:origin.top,width:origin.width,height:origin.height};
+  state.shell=makeLiveCoverShell(sourceVisual,sourceCard,state.sourceRadius,state.origin);
  }
  gameTransitionState=state;
  modal.classList.remove("is-closing");
@@ -177,55 +179,40 @@ function runAnimation(element,keyframes,options){
 }
 function waitAnimation(animation){return animation?animation.finished.catch(()=>{}):Promise.resolve()}
 function makeLiveCoverShell(source,sourceCard,cornerRadius,originRect){
- if(!source||!sourceCard||!originRect)return null;
- const rect=originRect;
- if(!rect.width||!rect.height)return null;
+ if(!source||!sourceCard||!originRect||!originRect.width||!originRect.height)return null;
  const shell=document.createElement("div");
  shell.className="game-cover-live-shell";
  shell.setAttribute("aria-hidden","true");
- shell.dataset.originalStyle=source.getAttribute("style")||"";
- Object.assign(shell.style,{
-  position:"fixed",left:rect.left+"px",top:rect.top+"px",
-  width:rect.width+"px",height:rect.height+"px",
-  margin:"0",padding:"0",boxSizing:"border-box",
-  borderRadius:cornerRadius||getComputedStyle(sourceCard).borderRadius||"13px",
-  overflow:"hidden",zIndex:"10001",pointerEvents:"none",
-  background:"transparent",willChange:"left,top,width,height,border-radius",
-  transform:"none",opacity:"1"
- });
- Object.assign(source.style,{
-  position:"absolute",inset:"0",display:source.classList.contains("game-card-fallback")?"grid":"block",
-  width:"100%",height:"100%",maxWidth:"none",maxHeight:"none",
-  margin:"0",transform:"none",zIndex:"0",objectFit:"cover"
- });
- shell.appendChild(source);
+ shell.style.cssText=["position:fixed","left:"+originRect.left+"px","top:"+originRect.top+"px","width:"+originRect.width+"px","height:"+originRect.height+"px","margin:0","padding:0","box-sizing:border-box","border-radius:"+cornerRadius,"overflow:hidden","z-index:10001","pointer-events:none","background:transparent","will-change:left,top,width,height,border-radius"].join(";");
+ const visual=source.cloneNode(true);
+ visual.removeAttribute("id");visual.removeAttribute("loading");
+ visual.style.cssText=["position:absolute","inset:0","display:block","width:100%","height:100%","max-width:none","max-height:none","margin:0","padding:0","object-fit:cover","object-position:center","border-radius:inherit","transform:none","filter:none","visibility:visible"].join(";");
+ if(visual.classList.contains("game-card-fallback"))visual.style.display="grid";
+ shell.appendChild(visual);
+ source.dataset.transitionOriginalVisibility=source.style.visibility||"";
+ source.style.visibility="hidden";
  document.body.appendChild(shell);
  return shell;
 }
+function restoreTransitionSource(state){
+ if(!state)return;
+ if(state.sourceVisual){
+  const saved=state.sourceVisual.dataset.transitionOriginalVisibility||"";
+  if(saved)state.sourceVisual.style.visibility=saved;else state.sourceVisual.style.removeProperty("visibility");
+  delete state.sourceVisual.dataset.transitionOriginalVisibility;
+ }
+ state.sourceCard?.classList.remove("is-transition-source");
+}
 function animateLiveShell(shell,from,to,duration,easing){
  if(!shell)return null;
- return runAnimation(shell,[
-  {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",borderRadius:from.radius},
-  {left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",borderRadius:to.radius}
- ],{duration,easing,fill:"both"});
+ return runAnimation(shell,[{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",borderRadius:from.radius},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",borderRadius:to.radius}],{duration,easing,fill:"both"});
 }
 function dockLiveShell(shell,parent,radius,returnToCard=false){
- if(!shell||!parent)return;
- const visual=shell.firstElementChild;
- if(returnToCard&&visual){
-  const saved=shell.dataset.originalStyle;
-  if(saved)visual.setAttribute("style",saved);else visual.removeAttribute("style");
-  parent.appendChild(visual);
-  shell.remove();
-  return;
- }
+ if(!shell)return;
+ if(returnToCard){shell.remove();return}
+ if(!parent)return;
  parent.appendChild(shell);
- Object.assign(shell.style,{
-  position:"absolute",left:"0",top:"0",right:"0",bottom:"0",
-  width:"100%",height:"100%",margin:"0",padding:"0",
-  borderRadius:radius||"0px",zIndex:"0",
-  overflow:"hidden",willChange:"auto",transform:"none"
- });
+ Object.assign(shell.style,{position:"absolute",left:"0",top:"0",right:"0",bottom:"0",width:"100%",height:"100%",margin:"0",padding:"0",borderRadius:radius||"0px",zIndex:"0",overflow:"hidden",willChange:"auto",transform:"none"});
 }
 async function animateGameCardOpen(state){
  const {modal,origin,sourceCard,sourceVisual,sourceLogo,shell}=state;
@@ -250,6 +237,8 @@ async function animateGameCardOpen(state){
  state.coverAnimation=move;
  await waitAnimation(move);
  if(gameTransitionState!==state)return;
+ move?.cancel();
+ state.coverAnimation=null;
  dockLiveShell(shell,cover,to.radius,false);
  state.coverAnimation=null;
  card.classList.add("game-panel-reveal");
@@ -284,8 +273,9 @@ async function closeModal(id){
  panelJob?.cancel();state.panel=null;
  // Then move the exact same image node back to its original card.
  if(state.shell&&state.sourceCard&&state.origin&&reduce){
-  dockLiveShell(state.shell,state.sourceCard,state.sourceRadius,true);
+  dockLiveShell(state.shell,null,state.sourceRadius,true);
   state.shell=null;
+  restoreTransitionSource(state);
  }
  if(!reduce&&state.shell&&state.sourceCard&&state.origin){
   const shell=state.shell,rect=shell.getBoundingClientRect();
@@ -302,10 +292,13 @@ async function closeModal(id){
   const move=animateLiveShell(shell,from,to,680,"cubic-bezier(.4,0,.78,.35)");
   state.coverAnimation=move;await waitAnimation(move);
   if(gameTransitionState!==state)return;
-  dockLiveShell(shell,state.sourceCard,state.sourceRadius,true);
+  move?.cancel();
+  dockLiveShell(shell,null,state.sourceRadius,true);
   state.shell=null;state.coverAnimation=null;
+  restoreTransitionSource(state);
  }
  if(gameTransitionState!==state)return;
+ if(state.sourceCard)restoreTransitionSource(state);
  if(state.sourceLogo){
   await waitAnimation(runAnimation(state.sourceLogo,[{opacity:0,filter:"blur(4px)"},{opacity:1,filter:"blur(0px)"}],{duration:300,easing:"ease-out",fill:"both"}));
  }
