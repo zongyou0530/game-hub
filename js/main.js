@@ -16,6 +16,7 @@ const SAMPLE = {
   profile:{name:"ZONGYOU",avatar:"Z",bio:"喜歡遊戲，也喜歡記錄遊戲中的每一刻。",social:[]}
 };
 let data = structuredClone(SAMPLE), activeGame=null, activeVideo=null;
+let activeGameOrigin=null, gameClosing=false, gameMorphAnimation=null;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -75,8 +76,8 @@ function renderGames(){
  }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
  fitGameCardLogos();
  $$(".game-card").forEach(el=>{
-  el.addEventListener("click",()=>openGame(+el.dataset.game));
-  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game)}});
+  el.addEventListener("click",()=>openGame(+el.dataset.game,el));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game,el)}});
   el.addEventListener("pointermove",e=>{
    if(e.pointerType!=="mouse")return;
    const r=el.getBoundingClientRect();
@@ -125,8 +126,10 @@ function setGameTab(tab){
  $$(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
 }
 function showModal(id){const modal=$("#"+id);if(!modal)return;clearTimeout(modal._closeTimer);modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
-function openGame(i){
- const g=data.games[i];if(!g)return;activeGame=g;
+function openGame(i,sourceCard){
+ const g=data.games[i];if(!g)return;activeGame=g;gameClosing=false;activeGameOrigin=null;
+ if(gameMorphAnimation){gameMorphAnimation.cancel();gameMorphAnimation=null;}
+ if(sourceCard){const r=sourceCard.getBoundingClientRect();activeGameOrigin={left:r.left,top:r.top,width:r.width,height:r.height};}
  if(g.qrcode)preloadQrImage(g.qrcode);
  $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
  $("#modal-game-title").setAttribute("aria-label",g.name);
@@ -142,10 +145,44 @@ function openGame(i){
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
  setGameTab("info");
  showModal("game-modal");
+ animateGameCardOpen();
 }
 $$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;showModal("video-modal")}
+function animateGameCardOpen(){
+ const card=$("#game-modal .game-modal-card");
+ if(!card||!activeGameOrigin||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ card.style.transition="none";card.style.transform="none";card.style.transformOrigin="top left";
+ const end=card.getBoundingClientRect(),start=activeGameOrigin;
+ if(!end.width||!end.height)return;
+ const dx=start.left-end.left,dy=start.top-end.top,sx=start.width/end.width,sy=start.height/end.height;
+ gameMorphAnimation=card.animate(
+  [{transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")"},{transform:"translate(0,0) scale(1,1)"}],
+  {duration:680,easing:"cubic-bezier(.2,.78,.18,1)"}
+ );
+ gameMorphAnimation.onfinish=()=>{card.style.transform="none";card.style.transition="";card.style.transformOrigin="";gameMorphAnimation=null};
+}
 function closeModal(id){
+ const modal=$("#"+id);if(!modal)return;
+ if(id==="game-modal"&&activeGameOrigin&&!gameClosing&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const card=modal.querySelector(".game-modal-card");
+  if(card){
+   gameClosing=true;
+   if(gameMorphAnimation){gameMorphAnimation.cancel();gameMorphAnimation=null;}
+   card.style.transition="none";card.style.transform="none";card.style.transformOrigin="top left";
+   const end=card.getBoundingClientRect(),start=activeGameOrigin;
+   const dx=start.left-end.left,dy=start.top-end.top,sx=start.width/end.width,sy=start.height/end.height;
+   gameMorphAnimation=card.animate(
+    [{transform:"translate(0,0) scale(1,1)"},{transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")"}],
+    {duration:520,easing:"cubic-bezier(.65,0,.8,.25)"}
+   );
+   gameMorphAnimation.onfinish=()=>{card.style.transform="none";card.style.transition="";card.style.transformOrigin="";gameMorphAnimation=null;finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+   return;
+  }
+ }
+ finishCloseModal(id);
+}
+function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
  modal.classList.remove("open");
  modal.setAttribute("aria-hidden","true");
