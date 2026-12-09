@@ -2323,7 +2323,7 @@ button *::after,
 .game-cover-live-shell>.game-card-fallback{
  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
- margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
+ margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;z-index:0!important;
  border:0!important;border-radius:inherit!important;transform:none!important;filter:none!important
 }
 .game-cover-live-shell>.game-card-fallback{display:grid!important}
