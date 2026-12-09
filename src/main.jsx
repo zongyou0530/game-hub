@@ -59,7 +59,7 @@ function HomeButton() {
     <SpecularButton
       size="md"
       radius={14}
-      blur={0}
+      blur={2}
       thickness={0.85}
       glow={0.45}
       idleIntensity={0.2}
@@ -84,7 +84,7 @@ function AdminButton() {
       id="admin-open"
       size="md"
       radius={14}
-      blur={0}
+      blur={2}
       thickness={0.85}
       glow={0.45}
       idleIntensity={0.2}
