@@ -141,7 +141,8 @@ function showModal(id){
 }
 function openGame(i,sourceCard){
  const g=data.games[i];if(!g||gameTransitionState)return;
- const origin=sourceCard?sourceCard.getBoundingClientRect():null;
+ const sourceVisual=sourceCard?.querySelector(".game-card-image,.game-card-fallback")||sourceCard;
+ const origin=sourceVisual?sourceVisual.getBoundingClientRect():null;
  activeGame=g;gameClosing=false;
  if(g.qrcode)preloadQrImage(g.qrcode);
  $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
@@ -158,7 +159,7 @@ function openGame(i,sourceCard){
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
  setGameTab("info");
  const modal=$("#game-modal");modal.classList.remove("is-closing");showModal("game-modal");
- const state={phase:"opening",sourceCard,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"10px",modal,panel:null};
+ const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceVisual?getComputedStyle(sourceVisual).borderRadius:(sourceCard?getComputedStyle(sourceCard).borderRadius:"10px"),modal,panel:null,ghost:null};
  // Hide the destination cover before the browser can paint the newly opened modal.
  if(origin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){modal.querySelector(".game-modal-card")?.classList.add("game-transitioning");$("#modal-cover").style.opacity="0";}
  gameTransitionState=state;state.openPromise=animateGameCardOpen(state);
@@ -171,40 +172,60 @@ function runAnimation(element,keyframes,options){
  try{return element.animate(keyframes,options)}catch(error){console.warn("Game Hub transition animation unavailable",error);return null}
 }
 function waitAnimation(animation){return animation?animation.finished.catch(()=>{}):Promise.resolve()}
+function makeCoverGhost(source){
+ if(!source)return null;
+ const rect=source.getBoundingClientRect();
+ if(!rect.width||!rect.height)return null;
+ const ghost=source.cloneNode(true);
+ ghost.removeAttribute?.("id");
+ ghost.setAttribute?.("aria-hidden","true");
+ ghost.classList.add("game-cover-transition-ghost");
+ Object.assign(ghost.style,{
+  position:"fixed",left:rect.left+"px",top:rect.top+"px",
+  width:rect.width+"px",height:rect.height+"px",
+  maxWidth:"none",maxHeight:"none",minWidth:"0",minHeight:"0",
+  margin:"0",padding:"0",zIndex:"10001",pointerEvents:"none",
+  transform:"none",opacity:"1",visibility:"visible",
+  objectFit:"cover",objectPosition:getComputedStyle(source).objectPosition||"center",
+  borderRadius:getComputedStyle(source).borderRadius||"0px",
+  boxSizing:"border-box",willChange:"left,top,width,height,border-radius"
+ });
+ if(ghost.tagName==="IMG"){ghost.style.display="block";ghost.style.background="transparent"}
+ else{ghost.style.overflow="hidden"}
+ document.body.appendChild(ghost);
+ return ghost;
+}
+function animateGhost(ghost,from,to,duration,easing){
+ if(!ghost)return null;
+ return runAnimation(ghost,[
+  {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",borderRadius:from.radius||"0px"},
+  {left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",borderRadius:to.radius||"0px"}
+ ],{duration,easing,fill:"both"});
+}
 async function animateGameCardOpen(state){
- const {modal,origin,sourceLogo,sourceRadius}=state,card=modal.querySelector(".game-modal-card");
- const cover=modal.querySelector("#modal-cover"),shade=cover?.querySelector(".modal-cover-shade");
- const content=card?.querySelector(".modal-content"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const {modal,origin,sourceVisual,sourceLogo}=state,card=modal.querySelector(".game-modal-card");
+ const cover=modal.querySelector("#modal-cover"),content=card?.querySelector(".modal-content");
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!card||!cover||!content||reduce||!origin){state.phase="open";return}
  card.classList.add("game-transitioning");
- const modalRadius=getComputedStyle(card).borderTopLeftRadius||"14px";
- const coverRadius=modalRadius+" "+(getComputedStyle(card).borderTopRightRadius||modalRadius)+" 0px 0px";
- const logoAnim=sourceLogo?runAnimation(sourceLogo,[{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(9px)"}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"}):null;
- await waitAnimation(logoAnim);if(gameTransitionState!==state)return;
- const target=cover.getBoundingClientRect();
- if(!target.width||!target.height){card.classList.remove("game-transitioning");state.phase="open";return}
- const dx=origin.left-target.left,dy=origin.top-target.top,sx=origin.width/target.width,sy=origin.height/target.height;
- const coverAnim=runAnimation(cover,
-  [
-   {transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")",opacity:0,borderRadius:sourceRadius},
-   {transform:"translate3d(0,0,0) scale(1,1)",opacity:1,borderRadius:coverRadius}
-  ],
-  {duration:820,easing:"cubic-bezier(.2,.72,.16,1)",fill:"both"});
- state.coverAnimation=coverAnim;
- if(shade)state.shadeAnimation=runAnimation(shade,[{opacity:0},{opacity:1}],{duration:620,delay:180,easing:"cubic-bezier(.2,.72,.16,1)",fill:"both"});
- await waitAnimation(coverAnim);if(gameTransitionState!==state)return;
- // Persist the finished frame before cancelling WAAPI; otherwise Safari can flash back to frame zero.
- cover.style.transform="none";cover.style.opacity="1";cover.style.borderRadius=coverRadius;
- coverAnim?.cancel();state.coverAnimation=null;
- // Keep the outer shell transparent; reveal the dark information panel only after the cover has settled.
+ const targetRect=cover.getBoundingClientRect();
+ const target={left:targetRect.left,top:targetRect.top,width:targetRect.width,height:targetRect.height,radius:getComputedStyle(cover).borderRadius};
+ const ghost=makeCoverGhost(sourceVisual);state.ghost=ghost;
+ cover.style.opacity="0";
+ content.style.clipPath="inset(0 0 100% 0)";
+ if(sourceLogo)state.logoAnimation=runAnimation(sourceLogo,[{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(5px)"}],{duration:360,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+ if(ghost){
+  const from={left:origin.left,top:origin.top,width:origin.width,height:origin.height,radius:state.sourceRadius};
+  const move=animateGhost(ghost,from,target,860,"cubic-bezier(.2,.78,.16,1)");
+  state.coverAnimation=move;await waitAnimation(move);
+  if(gameTransitionState!==state)return;
+  ghost.remove();state.ghost=null;state.coverAnimation=null;
+ }
+ cover.style.opacity="1";
  card.classList.add("game-panel-reveal");
- if(logoAnim){logoAnim.cancel();if(sourceLogo){sourceLogo.style.opacity="0";sourceLogo.style.filter="blur(9px)"}}
- if(shade){state.shadeAnimation?.cancel();shade.style.opacity="1";state.shadeAnimation=null}
- const panelAnim=runAnimation(content,
-  [{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 100% 0)"},{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"}],
-  {duration:560,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
- state.panel=panelAnim;await waitAnimation(panelAnim);if(gameTransitionState!==state)return;
- panelAnim?.cancel();state.panel=null;content.style.opacity="";content.style.transform="";content.style.clipPath="";
+ const panel=runAnimation(content,[{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:620,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
+ state.panel=panel;await waitAnimation(panel);if(gameTransitionState!==state)return;
+ panel?.cancel();state.panel=null;content.style.clipPath="";
  card.classList.remove("game-panel-reveal","game-transitioning");
  state.phase="open";
 }
@@ -217,48 +238,33 @@ async function closeModal(id){
  if(state.phase==="closing"||gameClosing)return;
  gameClosing=true;state.phase="closing";
  const card=modal.querySelector(".game-modal-card"),content=card?.querySelector(".modal-content");
- const cover=card?.querySelector("#modal-cover"),shade=cover?.querySelector(".modal-cover-shade");
+ const cover=card?.querySelector("#modal-cover"),coverImage=cover?.querySelector("img")||cover;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!reduce&&content){
-  const panelClose=runAnimation(content,
-   [{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"},{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 100% 0)"}],
-   {duration:500,easing:"cubic-bezier(.4,0,.8,.3)",fill:"both"});
+  const panelClose=runAnimation(content,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}],{duration:520,easing:"cubic-bezier(.4,0,.8,.3)",fill:"both"});
   await waitAnimation(panelClose);panelClose?.cancel();
  }
  if(gameTransitionState!==state)return;
  modal.classList.add("is-closing");card?.classList.remove("game-panel-reveal");card?.classList.add("game-transitioning");
  const jobs=[];
- let endTransform="none",endRadius=state.sourceRadius||"10px";
  if(!reduce&&cover&&state.origin){
-  const target=cover.getBoundingClientRect(),o=state.origin;
-  const dx=o.left-target.left,dy=o.top-target.top,sx=o.width/target.width,sy=o.height/target.height;
-  const modalRadius=getComputedStyle(card).borderTopLeftRadius||"14px";
-  const coverRadius=modalRadius+" "+(getComputedStyle(card).borderTopRightRadius||modalRadius)+" 0px 0px";
-  endTransform="translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")";
-  jobs.push(runAnimation(cover,
-   [
-    {transform:"none",opacity:1,borderRadius:coverRadius},
-    {transform:endTransform,opacity:0,borderRadius:endRadius}
-   ],
-   {duration:820,easing:"cubic-bezier(.62,0,.88,.42)",fill:"both"}));
+  const r=coverImage.getBoundingClientRect();
+  const from={left:r.left,top:r.top,width:r.width,height:r.height,radius:getComputedStyle(cover).borderRadius};
+  const to={left:state.origin.left,top:state.origin.top,width:state.origin.width,height:state.origin.height,radius:state.sourceRadius||"10px"};
+  const ghost=makeCoverGhost(coverImage);state.ghost=ghost;cover.style.opacity="0";
+  if(ghost){const move=animateGhost(ghost,from,to,860,"cubic-bezier(.62,0,.88,.42)");state.coverAnimation=move;jobs.push(waitAnimation(move))}
  }
- if(!reduce&&shade)jobs.push(runAnimation(shade,[{opacity:1},{opacity:0}],{duration:560,easing:"ease-in",fill:"both"}));
  if(!reduce&&state.sourceLogo){
-  state.sourceLogo.style.opacity="0";state.sourceLogo.style.filter="blur(9px)";
-  jobs.push(runAnimation(state.sourceLogo,[{opacity:0,filter:"blur(9px)"},{opacity:1,filter:"blur(0px)"}],{duration:360,delay:420,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"}));
+  jobs.push(waitAnimation(runAnimation(state.sourceLogo,[{opacity:0,filter:"blur(5px)"},{opacity:1,filter:"blur(0px)"}],{duration:420,delay:360,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"})));
  }
- await Promise.all(jobs.map(waitAnimation));
- // Lock the final visual state in inline styles before cancelling the animations.
- if(cover){cover.style.transform=reduce?"none":endTransform;cover.style.opacity=reduce?"1":"0";cover.style.borderRadius=reduce?"":endRadius}
- if(shade)shade.style.opacity=reduce?"":"0";
- jobs.forEach(a=>a?.cancel());
- if(state.sourceLogo){state.sourceLogo.style.opacity="";state.sourceLogo.style.filter=""}
+ await Promise.all(jobs);
+ if(gameTransitionState!==state)return;
+ state.ghost?.remove();state.ghost=null;state.coverAnimation=null;
+ if(cover){cover.style.opacity="";cover.style.transform="";cover.style.borderRadius=""}
  if(content){content.style.opacity="";content.style.transform="";content.style.clipPath=""}
- finishCloseModal(id);
- // Keep the final hidden state. showModal() resets these inline styles before the next opening.
- // Resetting opacity here can briefly reveal the cover gradient behind the closing backdrop.
- clearTimeout(modal._gameVisualResetTimer);
- gameTransitionState=null;gameClosing=false;activeGame=null;
+ if(state.sourceLogo){state.sourceLogo.style.opacity="";state.sourceLogo.style.filter=""}
+ state.logoAnimation?.cancel();state.logoAnimation=null;
+ finishCloseModal(id);gameTransitionState=null;gameClosing=false;activeGame=null;
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;

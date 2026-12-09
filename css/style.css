@@ -2159,3 +2159,21 @@ button *::after,
   visibility:visible!important;
   opacity:1!important;
 }
+
+
+/* v1.0.28 — black panel from frame one + true cover-image FLIP transition. */
+#game-modal .game-modal-card{background:#000!important}
+#game-modal .game-modal-card .modal-content,
+#game-modal .game-modal-card.game-transitioning .modal-content,
+#game-modal .game-modal-card.game-panel-reveal .modal-content{
+ background:#000!important;background-color:#000!important;background-image:none!important;
+}
+#game-modal .game-modal-card.game-transitioning .modal-content{
+ visibility:hidden!important;clip-path:inset(0 0 100% 0);
+}
+#game-modal .game-modal-card.game-panel-reveal .modal-content{
+ visibility:visible!important;clip-path:inset(0 0 0 0);will-change:clip-path;
+}
+#game-modal #modal-cover{will-change:opacity}
+#game-modal .game-modal-card.game-transitioning #modal-cover{opacity:0!important}
+.game-cover-transition-ghost{position:fixed!important;z-index:10001!important;pointer-events:none!important}
