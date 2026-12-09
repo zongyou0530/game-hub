@@ -161,7 +161,7 @@ function openGame(i,sourceCard){
  const modal=$("#game-modal");
  const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"13px",modal,panel:null,shell:null};
  if(origin){
-  state.shell=makeLiveCoverShell(sourceVisual,sourceCard,state.sourceRadius);
+  state.shell=makeLiveCoverShell(sourceVisual,sourceCard,state.sourceRadius,origin);
  }
  gameTransitionState=state;
  modal.classList.remove("is-closing");
@@ -176,9 +176,9 @@ function runAnimation(element,keyframes,options){
  try{return element.animate(keyframes,options)}catch(error){console.warn("Game Hub transition animation unavailable",error);return null}
 }
 function waitAnimation(animation){return animation?animation.finished.catch(()=>{}):Promise.resolve()}
-function makeLiveCoverShell(source,sourceCard,cornerRadius){
- if(!source||!sourceCard)return null;
- const rect=source.getBoundingClientRect();
+function makeLiveCoverShell(source,sourceCard,cornerRadius,originRect){
+ if(!source||!sourceCard||!originRect)return null;
+ const rect=originRect;
  if(!rect.width||!rect.height)return null;
  const shell=document.createElement("div");
  shell.className="game-cover-live-shell";
@@ -215,12 +215,15 @@ function dockLiveShell(shell,parent,radius,returnToCard=false){
  if(returnToCard&&visual){
   const saved=shell.dataset.originalStyle;
   if(saved)visual.setAttribute("style",saved);else visual.removeAttribute("style");
+  parent.appendChild(visual);
+  shell.remove();
+  return;
  }
  parent.appendChild(shell);
  Object.assign(shell.style,{
   position:"absolute",left:"0",top:"0",right:"0",bottom:"0",
   width:"100%",height:"100%",margin:"0",padding:"0",
-  borderRadius:radius||"0px",zIndex:returnToCard?"-2":"0",
+  borderRadius:radius||"0px",zIndex:"0",
   overflow:"hidden",willChange:"auto",transform:"none"
  });
 }
