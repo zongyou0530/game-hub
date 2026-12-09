@@ -1231,7 +1231,8 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
 }
 
 /* Specular Button owns its only rim; remove old legacy control borders/frost. */
-#personal-home-root .personal-home-button,
+button,
+  #personal-home-root .personal-home-button,
 #admin-open-root .admin-trigger,
 .modal-actions .gh-glass-button {
   border: 0 !important;
@@ -1255,6 +1256,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   --liquid-highlight:rgba(255,255,255,.26);
 }
 :is(
+  button,
   #personal-home-root .personal-home-button,
   #admin-open-root .admin-trigger,
   .button,.small-button,.admin-tab,.admin-row button,
@@ -1282,6 +1284,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   -webkit-tap-highlight-color:transparent;
 }
 :is(
+  button,
   #personal-home-root .personal-home-button,
   #admin-open-root .admin-trigger,
   .button,.small-button,.admin-tab,.admin-row button,
@@ -1310,6 +1313,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
 }
 :is(
+  button,
   #personal-home-root .personal-home-button,
   #admin-open-root .admin-trigger,
   .button,.small-button,.admin-tab,.admin-row button,
@@ -1325,6 +1329,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   box-shadow:inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(255,255,255,.1),0 0 22px rgba(205,225,255,.09);
 }
 :is(
+  button,
   #personal-home-root .personal-home-button,
   #admin-open-root .admin-trigger,
   .button,.small-button,.admin-tab,.admin-row button,
@@ -1334,6 +1339,7 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   .specular-button
 ):active{filter:brightness(1.08)}
 :is(
+  button,
   #personal-home-root .personal-home-button,
   #admin-open-root .admin-trigger,
   .button,.small-button,.admin-tab,.admin-row button,
@@ -1409,6 +1415,11 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(255,255,255,.035)
   backdrop-filter:blur(8px);
 }
 @media(prefers-reduced-motion:reduce){
-  :is(#personal-home-root .personal-home-button,#admin-open-root .admin-trigger,.button,.small-button,.admin-tab,.admin-row button,.game-detail-tab,.modal-close,.filter-chip,.game-card-open,.game-video-card,.modal-actions .gh-glass-button,.specular-button),
+  :is(button,
+  #personal-home-root .personal-home-button,#admin-open-root .admin-trigger,.button,.small-button,.admin-tab,.admin-row button,.game-detail-tab,.modal-close,.filter-chip,.game-card-open,.game-video-card,.modal-actions .gh-glass-button,.specular-button),
   .hero-tools .search-box{transition:none!important;scale:1!important}
 }
+
+
+/* Keep the React Bits specular light spill visible inside the liquid-glass skin. */
+.specular-button{overflow:visible!important}
