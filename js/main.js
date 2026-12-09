@@ -135,7 +135,7 @@ function showModal(id){
   if(cover){cover.style.transform="";cover.style.opacity="";cover.style.borderRadius=""}
   if(shade)shade.style.opacity="";
   if(content){content.style.opacity="";content.style.transform="";content.style.clipPath=""}
-  card?.classList.remove("game-transitioning");
+  card?.classList.remove("game-transitioning","game-panel-reveal");
  }
  modal.classList.remove("is-closing");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
 }
@@ -195,7 +195,9 @@ async function animateGameCardOpen(state){
  await waitAnimation(coverAnim);if(gameTransitionState!==state)return;
  // Persist the finished frame before cancelling WAAPI; otherwise Safari can flash back to frame zero.
  cover.style.transform="none";cover.style.opacity="1";cover.style.borderRadius=coverRadius;
- coverAnim?.cancel();state.coverAnimation=null;card.classList.remove("game-transitioning");
+ coverAnim?.cancel();state.coverAnimation=null;
+ // Keep the outer shell transparent; reveal the dark information panel only after the cover has settled.
+ card.classList.add("game-panel-reveal");
  if(logoAnim){logoAnim.cancel();if(sourceLogo){sourceLogo.style.opacity="0";sourceLogo.style.filter="blur(9px)"}}
  if(shade){state.shadeAnimation?.cancel();shade.style.opacity="1";state.shadeAnimation=null}
  const panelAnim=runAnimation(content,
@@ -203,6 +205,7 @@ async function animateGameCardOpen(state){
   {duration:560,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
  state.panel=panelAnim;await waitAnimation(panelAnim);if(gameTransitionState!==state)return;
  panelAnim?.cancel();state.panel=null;content.style.opacity="";content.style.transform="";content.style.clipPath="";
+ card.classList.remove("game-panel-reveal","game-transitioning");
  state.phase="open";
 }
 async function closeModal(id){
@@ -223,7 +226,7 @@ async function closeModal(id){
   await waitAnimation(panelClose);panelClose?.cancel();
  }
  if(gameTransitionState!==state)return;
- modal.classList.add("is-closing");card?.classList.add("game-transitioning");
+ modal.classList.add("is-closing");card?.classList.remove("game-panel-reveal");card?.classList.add("game-transitioning");
  const jobs=[];
  let endTransform="none",endRadius=state.sourceRadius||"10px";
  if(!reduce&&cover&&state.origin){
