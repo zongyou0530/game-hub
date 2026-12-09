@@ -16,7 +16,7 @@ const SAMPLE = {
   profile:{name:"ZONGYOU",avatar:"Z",bio:"喜歡遊戲，也喜歡記錄遊戲中的每一刻。",social:[]}
 };
 let data = structuredClone(SAMPLE), activeGame=null, activeVideo=null;
-let activeGameOrigin=null, gameClosing=false, gameMorphAnimation=null;
+let activeGameOrigin=null, gameClosing=false, gameMorphAnimation=null, gameCloseClone=null, gameCloseAnimation=null;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -183,23 +183,61 @@ function closeModal(id){
  const card=modal.querySelector(".game-modal-card");
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(card&&!reduce&&activeGameOrigin){
-  if(gameMorphAnimation&&gameMorphAnimation.playState==="running"){
-   const animation=gameMorphAnimation;
-   animation.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
-   animation.reverse();
-   return;
-  }
+  // Snapshot the card at its exact on-screen position. Animating this independent
+  // clone avoids transform/opacity hand-off glitches on the live modal element.
   const rect=card.getBoundingClientRect(),origin=activeGameOrigin;
-  const dx=origin.left-rect.left,dy=origin.top-rect.top,sx=origin.width/rect.width,sy=origin.height/rect.height;
-  card.style.transformOrigin="top left";
-  card.style.willChange="transform";
-  gameMorphAnimation=card.animate(
-   [{transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"17px"},{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:"14px"}],
-   {duration:760,easing:"cubic-bezier(.62,0,.84,.32)",fill:"both"}
+  const clone=card.cloneNode(true);
+  clone.removeAttribute("id");
+  clone.setAttribute("aria-hidden","true");
+  Object.assign(clone.style,{
+   position:"fixed",left:rect.left+"px",top:rect.top+"px",
+   width:rect.width+"px",height:rect.height+"px",
+   maxWidth:"none",maxHeight:"none",margin:"0",
+   zIndex:"10001",transform:"none",transformOrigin:"top left",
+   overflow:"hidden",pointerEvents:"none",opacity:"1",
+   animation:"none",transition:"none",willChange:"transform",
+   borderRadius:getComputedStyle(card).borderRadius
+  });
+  document.body.appendChild(clone);
+  clone.querySelectorAll("button,input,textarea,select,a").forEach(el=>{
+   el.setAttribute("tabindex","-1");
+   if("disabled" in el)el.disabled=true;
+  });
+  if(gameMorphAnimation){
+   gameMorphAnimation.onfinish=null;
+   gameMorphAnimation.cancel();
+   gameMorphAnimation=null;
+  }
+  card.style.opacity="0";
+  const dx=origin.left-rect.left,dy=origin.top-rect.top;
+  const sx=origin.width/rect.width,sy=origin.height/rect.height;
+  const duration=Math.max(420,Math.min(760,Math.hypot(dx,dy)*.55+360));
+  gameCloseClone=clone;
+  gameCloseAnimation=clone.animate(
+   [
+    {transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"17px"},
+    {transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:"14px"}
+   ],
+   {duration,easing:"cubic-bezier(.58,0,.88,.42)",fill:"forwards"}
   );
-  gameMorphAnimation.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+  const complete=()=>{
+   if(gameCloseClone!==clone)return;
+   clone.remove();
+   gameCloseClone=null;gameCloseAnimation=null;
+   card.style.opacity="";
+   finishCloseModal(id);
+   activeGameOrigin=null;gameClosing=false;
+  };
+  gameCloseAnimation.onfinish=complete;
+  gameCloseAnimation.oncancel=complete;
   return;
  }
+ if(gameMorphAnimation){
+  gameMorphAnimation.onfinish=null;
+  gameMorphAnimation.cancel();
+  gameMorphAnimation=null;
+ }
+ if(card)card.style.opacity="";
  finishCloseModal(id);activeGameOrigin=null;gameClosing=false;
 }
 function finishCloseModal(id){
