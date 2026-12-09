@@ -252,14 +252,9 @@ async function closeModal(id){
  if(state.sourceLogo){state.sourceLogo.style.opacity="";state.sourceLogo.style.filter=""}
  if(content){content.style.opacity="";content.style.transform="";content.style.clipPath=""}
  finishCloseModal(id);
- // Keep the whole modal card transparent until the backdrop has finished fading out.
+ // Keep the final hidden state. showModal() resets these inline styles before the next opening.
+ // Resetting opacity here can briefly reveal the cover gradient behind the closing backdrop.
  clearTimeout(modal._gameVisualResetTimer);
- modal._gameVisualResetTimer=setTimeout(()=>{
-  if(modal.classList.contains("open"))return;
-  if(cover){cover.style.transform="";cover.style.opacity="";cover.style.borderRadius=""}
-  if(shade)shade.style.opacity="";
-  card?.classList.remove("game-transitioning");
- },850);
  gameTransitionState=null;gameClosing=false;activeGame=null;
 }
 function finishCloseModal(id){
