@@ -2305,3 +2305,34 @@ button *::after,
   transform:none!important;
 }
 .game-cover-live-shell>.game-card-fallback{display:grid!important}
+
+
+/* v1.0.36 — canonical shared-image transition layer (overrides legacy experiments). */
+.game-card.is-transition-source,
+.game-card.is-transition-source:hover{transform:none!important;transition:none!important}
+.game-card.is-transition-source .game-card-image,
+.game-card.is-transition-source .game-card-fallback{transform:none!important;transition:none!important}
+.game-cover-live-shell{
+ display:block!important;position:fixed;overflow:hidden!important;isolation:isolate!important;
+ contain:none!important;transform:none!important;-webkit-transform:none!important;
+ -webkit-mask-image:none!important;mask-image:none!important;
+ backface-visibility:visible!important;-webkit-backface-visibility:visible!important;
+ background:transparent!important;box-sizing:border-box!important
+}
+.game-cover-live-shell>img,
+.game-cover-live-shell>.game-card-fallback{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+ margin:0!important;padding:0!important;object-fit:cover!important;object-position:center!important;
+ border:0!important;border-radius:inherit!important;transform:none!important;filter:none!important
+}
+.game-cover-live-shell>.game-card-fallback{display:grid!important}
+#game-modal #modal-cover{position:relative!important;overflow:hidden!important;border-radius:0!important}
+#game-modal #modal-cover>.game-cover-live-shell{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ border-radius:inherit!important;z-index:0!important
+}
+#game-modal .game-modal-card.game-transitioning #modal-cover{opacity:1!important;visibility:visible!important}
+#game-modal .game-modal-card.game-transitioning .modal-content{
+ background:#000!important;background-color:#000!important;background-image:none!important
+}
