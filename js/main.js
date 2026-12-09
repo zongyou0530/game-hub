@@ -159,6 +159,8 @@ function openGame(i,sourceCard){
  setGameTab("info");
  const modal=$("#game-modal");modal.classList.remove("is-closing");showModal("game-modal");
  const state={phase:"opening",sourceCard,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"10px",modal,panel:null};
+ // Hide the destination cover before the browser can paint the newly opened modal.
+ if(origin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){modal.querySelector(".game-modal-card")?.classList.add("game-transitioning");$("#modal-cover").style.opacity="0";}
  gameTransitionState=state;state.openPromise=animateGameCardOpen(state);
 }
 
@@ -249,14 +251,14 @@ async function closeModal(id){
  jobs.forEach(a=>a?.cancel());
  if(state.sourceLogo){state.sourceLogo.style.opacity="";state.sourceLogo.style.filter=""}
  if(content){content.style.opacity="";content.style.transform="";content.style.clipPath=""}
- card?.classList.remove("game-transitioning");
  finishCloseModal(id);
- // Keep the shrunken cover hidden until the backdrop's delayed visibility transition has completed.
+ // Keep the whole modal card transparent until the backdrop has finished fading out.
  clearTimeout(modal._gameVisualResetTimer);
  modal._gameVisualResetTimer=setTimeout(()=>{
   if(modal.classList.contains("open"))return;
   if(cover){cover.style.transform="";cover.style.opacity="";cover.style.borderRadius=""}
   if(shade)shade.style.opacity="";
+  card?.classList.remove("game-transitioning");
  },850);
  gameTransitionState=null;gameClosing=false;activeGame=null;
 }

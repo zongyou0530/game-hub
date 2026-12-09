@@ -2125,3 +2125,7 @@ button *::after,
 #game-modal #modal-cover{overflow:hidden!important;will-change:transform,border-radius,opacity}
 #game-modal #modal-cover>img{display:block;width:100%;height:100%;object-fit:cover}
 #game-modal .game-modal-card.game-transitioning #modal-cover{overflow:hidden!important}
+
+
+/* v1.0.23 — hold the transparent modal shell until the backdrop fade-out is complete. */
+#game-modal .game-modal-card.game-transitioning{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
