@@ -198,12 +198,12 @@ function makeCoverGhost(source,cornerRadius){
   margin:"0",padding:"0",zIndex:"10001",pointerEvents:"none",
   transform:"none",opacity:"1",visibility:"visible",
   borderRadius:cornerRadius||getComputedStyle(source).borderRadius||"0px",
-  overflow:"hidden",
+  overflow:"hidden",background:"transparent",isolation:"isolate",
   boxSizing:"border-box",willChange:"left,top,width,height,border-radius"
  });
  Object.assign(visual.style,{
   position:"absolute",inset:"0",display:"block",width:"100%",height:"100%",
-  maxWidth:"none",maxHeight:"none",margin:"0",transform:"none",
+  maxWidth:"none",maxHeight:"none",margin:"0",transform:"none",zIndex:"0",
   objectFit:"cover",objectPosition:getComputedStyle(source).objectPosition||"center",
   borderRadius:"0",overflow:"hidden"
  });
@@ -224,6 +224,9 @@ async function animateGameCardOpen(state){
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!card||!cover||!content||reduce||!origin){state.phase="open";return}
  card.classList.add("game-transitioning");
+ const targetImage=cover.querySelector("img");
+ if(targetImage?.decode)await targetImage.decode().catch(()=>{});
+ if(gameTransitionState!==state)return;
  const targetRect=cover.getBoundingClientRect();
  const target={left:targetRect.left,top:targetRect.top,width:targetRect.width,height:targetRect.height,radius:getComputedStyle(cover).borderRadius};
  const ghost=state.ghost||makeCoverGhost(sourceVisual,state.sourceRadius);state.ghost=ghost;
@@ -257,29 +260,28 @@ async function closeModal(id){
  const cover=card?.querySelector("#modal-cover"),coverImage=cover?.querySelector("img")||cover;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  modal.classList.add("is-closing");
- const jobs=[];
+ // Phase 1: retract the entire information layer while the cover stays still.
+ card?.classList.remove("game-panel-reveal");
+ card?.classList.add("game-transitioning");
+ const panelJob=(!reduce&&content)
+  ?runAnimation(content,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"})
+  :null;
+ state.panel=panelJob;
+ if(panelJob)await waitAnimation(panelJob);
+ if(gameTransitionState!==state)return;
+ panelJob?.cancel();state.panel=null;
+ // Phase 2: only after the information has fully retracted, move the cover back.
  if(!reduce&&cover&&state.origin){
   const r=coverImage.getBoundingClientRect();
   const from={left:r.left,top:r.top,width:r.width,height:r.height,radius:getComputedStyle(cover).borderRadius};
-  const to={left:state.origin.left,top:state.origin.top,width:state.origin.width,height:state.origin.height,radius:state.sourceRadius||"10px"};
+  const to={left:state.origin.left,top:state.origin.top,width:state.origin.width,height:state.origin.height,radius:state.sourceRadius||"13px"};
   const ghost=makeCoverGhost(coverImage,state.sourceRadius);state.ghost=ghost;cover.style.opacity="0";
-  if(ghost){const move=animateGhost(ghost,from,to,860,"cubic-bezier(.62,0,.88,.42)");state.coverAnimation=move;jobs.push(waitAnimation(move))}
+  if(ghost){const move=animateGhost(ghost,from,to,760,"cubic-bezier(.55,0,.9,.45)");state.coverAnimation=move;await waitAnimation(move)}
  }
- // Retract the complete black information layer at the same time as the cover.
- if(!reduce&&content){
-  card?.classList.remove("game-panel-reveal");
-  card?.classList.add("game-transitioning");
-  content.style.visibility="visible";
-  const panelClose=runAnimation(content,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}],{duration:860,easing:"cubic-bezier(.62,0,.88,.42)",fill:"both"});
-  state.panel=panelClose;jobs.push(waitAnimation(panelClose));
- }else{
-  card?.classList.remove("game-panel-reveal");
-  card?.classList.add("game-transitioning");
- }
+ if(gameTransitionState!==state)return;
  if(!reduce&&state.sourceLogo){
-  jobs.push(waitAnimation(runAnimation(state.sourceLogo,[{opacity:0,filter:"blur(5px)"},{opacity:1,filter:"blur(0px)"}],{duration:420,delay:360,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"})));
+  await waitAnimation(runAnimation(state.sourceLogo,[{opacity:0,filter:"blur(5px)"},{opacity:1,filter:"blur(0px)"}],{duration:360,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"}));
  }
- await Promise.all(jobs);
  if(gameTransitionState!==state)return;
  state.ghost?.remove();state.ghost=null;state.coverAnimation=null;
  if(cover){cover.style.opacity="";cover.style.transform="";cover.style.borderRadius=""}
