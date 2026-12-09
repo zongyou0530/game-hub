@@ -1867,3 +1867,51 @@ button *::after,
 @media(prefers-reduced-motion:reduce){
   #game-modal .game-modal-card{will-change:auto}
 }
+
+
+/* v1.0.15 — smoother shared-card motion and a gradual, defocused backdrop */
+#game-modal.modal-backdrop{
+  background:rgba(5,6,11,.78)!important;
+  -webkit-backdrop-filter:blur(0px) saturate(1)!important;
+  backdrop-filter:blur(0px) saturate(1)!important;
+  transition:
+    opacity .48s cubic-bezier(.22,.7,.2,1),
+    visibility 0s linear .48s,
+    -webkit-backdrop-filter .72s cubic-bezier(.2,.75,.2,1),
+    backdrop-filter .72s cubic-bezier(.2,.75,.2,1)!important;
+}
+#game-modal.modal-backdrop.open{
+  -webkit-backdrop-filter:blur(15px) saturate(1.16)!important;
+  backdrop-filter:blur(15px) saturate(1.16)!important;
+  transition:
+    opacity .48s cubic-bezier(.22,.7,.2,1),
+    visibility 0s linear 0s,
+    -webkit-backdrop-filter .72s cubic-bezier(.2,.75,.2,1),
+    backdrop-filter .72s cubic-bezier(.2,.75,.2,1)!important;
+}
+#game-modal .game-modal-card{
+  opacity:1!important;
+  transform:none;
+  transition:opacity .32s ease!important;
+  will-change:transform,opacity;
+}
+#game-modal.open .game-modal-card{
+  opacity:1!important;
+  transform:none;
+}
+#game-modal .game-modal-card>.modal-content{
+  animation:game-detail-content-in .52s .12s both cubic-bezier(.2,.8,.2,1);
+}
+@keyframes game-detail-content-in{
+  from{opacity:0;transform:translate3d(0,12px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #game-modal.modal-backdrop,
+  #game-modal.modal-backdrop.open{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+    transition:none!important;
+  }
+  #game-modal .game-modal-card>.modal-content{animation:none!important}
+}
