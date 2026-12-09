@@ -2129,3 +2129,16 @@ button *::after,
 
 /* v1.0.23 — hold the transparent modal shell until the backdrop fade-out is complete. */
 #game-modal .game-modal-card.game-transitioning{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+
+/* v1.0.25 — keep the modal shell opaque while the cover morphs.
+   The transparent shell exposed the blurred game grid underneath, which looked like
+   oversized duplicate gradient panels on both opening and closing on iOS Safari. */
+#game-modal .game-modal-card.game-transitioning{
+  background:#090a0e!important;
+  background-color:#090a0e!important;
+  border-color:rgba(226,239,255,.16)!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.48)!important;
+}
+#game-modal .game-modal-card.game-transitioning .modal-content{
+  background:#090a0e!important;
+}
