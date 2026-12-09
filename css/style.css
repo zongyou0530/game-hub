@@ -2246,3 +2246,32 @@ button *::after,
   z-index:0!important;
   border-radius:0!important;
 }
+
+
+/* v1.0.33 — one persistent image node moves between card and detail cover. */
+.game-cover-live-shell{
+  overflow:hidden!important;
+  isolation:isolate!important;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.game-cover-live-shell>img,
+.game-cover-live-shell>.game-card-fallback{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  border-radius:0!important;
+}
+.game-cover-live-shell>.game-card-fallback{display:grid!important;}
+#game-modal .game-modal-card.game-transitioning #modal-cover{
+  opacity:1!important;
+  overflow:hidden!important;
+}
+#game-modal .game-modal-card.game-transitioning #modal-cover .modal-cover-shade{opacity:0!important;}
