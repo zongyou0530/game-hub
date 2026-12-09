@@ -125,9 +125,16 @@ function setGameTab(tab){
  $$(".game-detail-tab").forEach(b=>b.classList.toggle("active",b.dataset.gameTab===tab));
  $$(".game-detail-pane").forEach(p=>{const active=p.id==="game-detail-pane-"+tab;p.classList.toggle("active",active);p.hidden=!active});
 }
-function showModal(id){const modal=$("#"+id);if(!modal)return;clearTimeout(modal._closeTimer);modal.classList.add("open");modal.setAttribute("aria-hidden","false")}
+function showModal(id){
+ const modal=$("#"+id);if(!modal)return;
+ clearTimeout(modal._closeTimer);
+ modal.classList.remove("is-closing");
+ modal.classList.add("open");
+ modal.setAttribute("aria-hidden","false");
+}
 function openGame(i,sourceCard){
- const g=data.games[i];if(!g)return;activeGame=g;gameClosing=false;activeGameOrigin=null;
+ const g=data.games[i];if(!g)return;
+ activeGame=g;gameClosing=false;activeGameOrigin=null;
  if(gameMorphAnimation){gameMorphAnimation.cancel();gameMorphAnimation=null;}
  if(sourceCard){const r=sourceCard.getBoundingClientRect();activeGameOrigin={left:r.left,top:r.top,width:r.width,height:r.height};}
  if(g.qrcode)preloadQrImage(g.qrcode);
@@ -151,68 +158,55 @@ $$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dat
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;showModal("video-modal")}
 function clearGameMorph(card){
  if(gameMorphAnimation){gameMorphAnimation.onfinish=null;gameMorphAnimation.cancel();gameMorphAnimation=null;}
- if(card){card.style.transform="none";card.style.transformOrigin="";card.style.willChange="";}
+ if(card){card.style.transform="";card.style.transformOrigin="";card.style.willChange="";}
 }
 function animateGameCardOpen(){
- const card=$("#game-modal .game-modal-card");
+ const modal=$("#game-modal"),card=modal?.querySelector(".game-modal-card");
  if(!card||!activeGameOrigin||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  clearGameMorph(card);
+ const target=card.getBoundingClientRect(),origin=activeGameOrigin;
+ if(!target.width||!target.height)return;
+ const dx=origin.left-target.left,dy=origin.top-target.top,sx=origin.width/target.width,sy=origin.height/target.height;
  card.style.transformOrigin="top left";
  card.style.willChange="transform";
- const end=card.getBoundingClientRect(),start=activeGameOrigin;
- if(!end.width||!end.height)return;
- const dx=start.left-end.left,dy=start.top-end.top,sx=start.width/end.width,sy=start.height/end.height;
  gameMorphAnimation=card.animate(
-  [
-   {transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")"},
-   {transform:"translate3d(0,0,0) scale(1,1)"}
-  ],
-  {duration:760,easing:"cubic-bezier(.16,1,.3,1)",fill:"both"}
+  [{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`},{transform:"translate3d(0,0,0) scale(1,1)"}],
+  {duration:820,easing:"cubic-bezier(.22,.75,.18,1)",fill:"both"}
  );
- gameMorphAnimation.onfinish=()=>{
-  clearGameMorph(card);
- };
+ gameMorphAnimation.onfinish=()=>{if(!gameClosing)clearGameMorph(card)};
 }
 function closeModal(id){
  const modal=$("#"+id);if(!modal)return;
- if(id==="game-modal"&&gameClosing)return;
- if(id==="game-modal"&&activeGameOrigin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-  const card=modal.querySelector(".game-modal-card");
-  if(card){
-   gameClosing=true;
-   if(gameMorphAnimation&&gameMorphAnimation.playState==="running"){
-    const opening=gameMorphAnimation;
-    opening.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
-    opening.reverse();
-    return;
-   }
-   clearGameMorph(card);
-   card.style.transformOrigin="top left";
-   card.style.willChange="transform";
-   const end=card.getBoundingClientRect(),origin=activeGameOrigin;
-   const dx=origin.left-end.left,dy=origin.top-end.top,sx=origin.width/end.width,sy=origin.height/end.height;
-   gameMorphAnimation=card.animate(
-    [
-     {transform:"translate3d(0,0,0) scale(1,1)"},
-     {transform:"translate3d("+dx+"px,"+dy+"px,0) scale("+sx+","+sy+")"}
-    ],
-    {duration:620,easing:"cubic-bezier(.7,0,.84,0)",fill:"both"}
-   );
-   gameMorphAnimation.onfinish=()=>{
-    clearGameMorph(card);
-    finishCloseModal(id);
-    activeGameOrigin=null;
-    gameClosing=false;
-   };
+ if(id!=="game-modal"){finishCloseModal(id);return}
+ if(gameClosing)return;
+ gameClosing=true;
+ modal.classList.add("is-closing");
+ const card=modal.querySelector(".game-modal-card");
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(card&&!reduce&&activeGameOrigin){
+  if(gameMorphAnimation&&gameMorphAnimation.playState==="running"){
+   const animation=gameMorphAnimation;
+   animation.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+   animation.reverse();
    return;
   }
+  const rect=card.getBoundingClientRect(),origin=activeGameOrigin;
+  const dx=origin.left-rect.left,dy=origin.top-rect.top,sx=origin.width/rect.width,sy=origin.height/rect.height;
+  card.style.transformOrigin="top left";
+  card.style.willChange="transform";
+  gameMorphAnimation=card.animate(
+   [{transform:"translate3d(0,0,0) scale(1,1)"},{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`}],
+   {duration:680,easing:"cubic-bezier(.55,0,.8,.25)",fill:"both"}
+  );
+  gameMorphAnimation.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
+  return;
  }
- finishCloseModal(id);
- if(id==="game-modal"){activeGameOrigin=null;gameClosing=false}
+ finishCloseModal(id);activeGameOrigin=null;gameClosing=false;
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
  modal.classList.remove("open");
+ modal.classList.remove("is-closing");
  modal.setAttribute("aria-hidden","true");
  clearTimeout(modal._closeTimer);
  modal._closeTimer=setTimeout(()=>{
