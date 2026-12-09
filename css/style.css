@@ -1970,3 +1970,64 @@ button *::after,
     backdrop-filter:none!important;
   }
 }
+
+
+/* v1.0.17 — disable the legacy keyframe animation that was overriding FLIP/backdrop transitions. */
+#game-modal.modal-backdrop,
+#game-modal.modal-backdrop.open,
+#game-modal.modal-backdrop.is-closing{
+  animation:none!important;
+}
+#game-modal.modal-backdrop.open .game-modal-card{
+  animation:none!important;
+}
+#game-modal.modal-backdrop{
+  background:rgba(5,6,11,0)!important;
+  -webkit-backdrop-filter:blur(0px) saturate(1)!important;
+  backdrop-filter:blur(0px) saturate(1)!important;
+  transition:
+    opacity 760ms cubic-bezier(.22,.72,.18,1),
+    background-color 760ms cubic-bezier(.22,.72,.18,1),
+    -webkit-backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    visibility 0s linear 760ms!important;
+}
+#game-modal.modal-backdrop.open{
+  background:rgba(5,6,11,.72)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.14)!important;
+  backdrop-filter:blur(18px) saturate(1.14)!important;
+  transition:
+    opacity 760ms cubic-bezier(.22,.72,.18,1),
+    background-color 760ms cubic-bezier(.22,.72,.18,1),
+    -webkit-backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    visibility 0s linear 0s!important;
+}
+#game-modal.modal-backdrop.is-closing{
+  background:rgba(5,6,11,0)!important;
+  -webkit-backdrop-filter:blur(0px) saturate(1)!important;
+  backdrop-filter:blur(0px) saturate(1)!important;
+  transition:
+    opacity 760ms cubic-bezier(.22,.72,.18,1),
+    background-color 760ms cubic-bezier(.22,.72,.18,1),
+    -webkit-backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    backdrop-filter 760ms cubic-bezier(.22,.72,.18,1),
+    visibility 0s linear 760ms!important;
+}
+#game-modal .game-modal-card{
+  transform-origin:top left;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+#game-modal .game-modal-card>.modal-content{
+  animation:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #game-modal.modal-backdrop,
+  #game-modal.modal-backdrop.open,
+  #game-modal.modal-backdrop.is-closing{
+    transition:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
