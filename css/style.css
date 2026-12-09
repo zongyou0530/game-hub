@@ -2119,3 +2119,9 @@ button *::after,
 #game-modal .game-modal-card.game-transitioning .modal-content,
 #game-modal .game-modal-card.game-transitioning>.modal-close{opacity:0!important}
 @media(prefers-reduced-motion:reduce){#game-modal.modal-backdrop::before{transition:none!important}}
+
+
+/* v1.0.22 — persist animation end frames and morph cover corners. */
+#game-modal #modal-cover{overflow:hidden!important;will-change:transform,border-radius,opacity}
+#game-modal #modal-cover>img{display:block;width:100%;height:100%;object-fit:cover}
+#game-modal .game-modal-card.game-transitioning #modal-cover{overflow:hidden!important}
