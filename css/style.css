@@ -2208,3 +2208,27 @@ button *::after,
   border-radius:var(--game-cover-morph-radius,inherit);
   overflow:hidden!important;
 }
+
+
+/* v1.0.31 — Safari-safe rounded cover mask and synchronized reverse panel. */
+.game-cover-transition-ghost{
+  display:block!important;
+  overflow:hidden!important;
+  border-radius:inherit;
+  background:#05060b;
+  transform:translateZ(0);
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+  contain:paint;
+}
+.game-cover-transition-ghost>img,
+.game-cover-transition-ghost>.game-card-fallback{
+  border-radius:0!important;
+}
+#game-modal.modal-backdrop.open.is-closing .game-modal-card.game-transitioning .modal-content{
+  visibility:visible!important;
+  opacity:1!important;
+}
+#game-modal .game-modal-card.game-transitioning .modal-content{
+  background:#000!important;
+  background-color:#000!important;
+}
