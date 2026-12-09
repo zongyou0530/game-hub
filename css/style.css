@@ -1423,3 +1423,86 @@ button,
 
 /* Keep the React Bits specular light spill visible inside the liquid-glass skin. */
 .specular-button{overflow:visible!important}
+
+
+/* 2026-12-09 — detail modal: full-width hero image and correctly anchored close control */
+.game-modal-card{
+  position:relative!important;
+  display:block!important;
+  width:min(760px,calc(100vw - 32px))!important;
+  overflow:hidden!important;
+  max-height:min(90vh,900px)!important;
+  border-radius:20px!important;
+}
+.game-modal-card .modal-game-cover{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(210px,34vw,320px)!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  margin:0!important;
+}
+.game-modal-card .modal-game-cover>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.game-modal-card .modal-cover-shade{
+  position:absolute!important;
+  inset:0!important;
+  pointer-events:none!important;
+}
+.game-modal-card .modal-content{
+  position:relative!important;
+  z-index:1!important;
+  margin:0!important;
+  padding:24px 30px 30px!important;
+}
+.game-modal-card>.modal-close{
+  position:absolute!important;
+  top:14px!important;
+  left:14px!important;
+  right:auto!important;
+  z-index:20!important;
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  min-height:40px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  font-size:25px!important;
+  line-height:1!important;
+  overflow:hidden!important;
+  transform:none!important;
+}
+@media(max-width:560px){
+  .game-modal-card{
+    width:calc(100vw - 24px)!important;
+    max-height:92vh!important;
+  }
+  .game-modal-card .modal-game-cover{
+    height:clamp(175px,54vw,235px)!important;
+  }
+  .game-modal-card .modal-content{
+    padding:18px 15px 22px!important;
+  }
+  .game-modal-card>.modal-close{
+    top:10px!important;
+    left:10px!important;
+    width:38px!important;
+    height:38px!important;
+    min-width:38px!important;
+    min-height:38px!important;
+  }
+}
