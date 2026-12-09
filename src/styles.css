@@ -287,3 +287,27 @@ body, body *:not(svg):not(path):not(canvas) {
   border: 0 !important;
   box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
 }
+
+
+/* v1.0.12 — hard disable backdrop blur on the two fixed corner Specular buttons. */
+#personal-home-root .specular-button,
+#admin-open-root .specular-button,
+#personal-home-root .specular-button *,
+#admin-open-root .specular-button *,
+#personal-home-root .specular-button::before,
+#personal-home-root .specular-button::after,
+#admin-open-root .specular-button::before,
+#admin-open-root .specular-button::after,
+#personal-home-root .specular-button__light,
+#admin-open-root .specular-button__light{
+  --sb-blur:0px!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+#personal-home-root .specular-button,
+#admin-open-root .specular-button{
+  background:rgba(255,255,255,.075)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 5px 16px rgba(0,0,0,.22)!important;
+}
