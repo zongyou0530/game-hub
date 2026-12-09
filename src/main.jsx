@@ -174,8 +174,8 @@ if (heroTitle) {
       strokeColor="#c7d9f2"
       fillColor="#f5f8ff"
       fontSize={126}
-      fontWeight={800}
-      strokeWidth={1.55}
+      fontWeight={500}
+      strokeWidth={0.8}
       drawDuration={2.1}
       fillDelay={0.18}
       stagger={0.08}
