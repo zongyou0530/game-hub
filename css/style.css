@@ -2130,15 +2130,32 @@ button *::after,
 /* v1.0.23 — hold the transparent modal shell until the backdrop fade-out is complete. */
 #game-modal .game-modal-card.game-transitioning{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 
-/* v1.0.26 — translucent glass shell during the cover morph; avoid a solid black slab. */
+/* v1.0.27 — staged cover then information-panel reveal. */
 #game-modal .game-modal-card.game-transitioning{
-  background:rgba(9,10,14,.16)!important;
-  background-color:rgba(9,10,14,.16)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(.72)!important;
-  backdrop-filter:blur(22px) saturate(.72)!important;
-  border-color:rgba(226,239,255,.10)!important;
-  box-shadow:0 24px 80px rgba(0,0,0,.30)!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
 }
 #game-modal .game-modal-card.game-transitioning .modal-content{
   background:transparent!important;
+}
+#game-modal .game-modal-card.game-panel-reveal{
+  background:transparent!important;
+  background-color:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+#game-modal .game-modal-card.game-panel-reveal .modal-content{
+  visibility:visible!important;
+  opacity:1!important;
+  background:linear-gradient(180deg,rgba(13,17,24,.97),#090a0d 100%)!important;
+}
+#game-modal .game-modal-card.game-panel-reveal>.modal-close{
+  visibility:visible!important;
+  opacity:1!important;
 }
