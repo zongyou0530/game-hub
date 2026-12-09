@@ -142,7 +142,7 @@ function showModal(id){
 function openGame(i,sourceCard){
  const g=data.games[i];if(!g||gameTransitionState)return;
  const sourceVisual=sourceCard?.querySelector(".game-card-image,.game-card-fallback")||sourceCard;
- const origin=sourceVisual?sourceVisual.getBoundingClientRect():null;
+ const origin=sourceCard?sourceCard.getBoundingClientRect():null;
  activeGame=g;gameClosing=false;
  if(g.qrcode)preloadQrImage(g.qrcode);
  $("#modal-game-title").innerHTML=g.logo?`<img style="--game-logo-size:${Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||66)))}px" src="${safe(assetPath(g.logo))}" alt="${safe(g.name)}">`:safe(g.name);
