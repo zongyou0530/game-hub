@@ -1748,3 +1748,59 @@ button,
     padding:0 13px!important;
   }
 }
+
+
+/* v1.0.10 — definitive no-blur pass for button surfaces and every nested effect layer.
+   Keep blur on the page/modal backdrops; controls themselves must remain optically crisp. */
+button,
+button *,
+button::before,
+button::after,
+button *::before,
+button *::after,
+#personal-home-root .personal-home-button,
+#personal-home-root .personal-home-button *,
+#personal-home-root .personal-home-button::before,
+#personal-home-root .personal-home-button::after,
+#personal-home-root .personal-home-button *::before,
+#personal-home-root .personal-home-button *::after,
+#admin-open-root .admin-trigger,
+#admin-open-root .admin-trigger *,
+#admin-open-root .admin-trigger::before,
+#admin-open-root .admin-trigger::after,
+#admin-open-root .admin-trigger *::before,
+#admin-open-root .admin-trigger *::after,
+.modal-actions .gh-glass-button,
+.modal-actions .gh-glass-button *,
+.modal-actions .gh-glass-button::before,
+.modal-actions .gh-glass-button::after,
+.modal-actions .gh-glass-button *::before,
+.modal-actions .gh-glass-button *::after,
+.specular-button,
+.specular-button *,
+.specular-button::before,
+.specular-button::after,
+.specular-button *::before,
+.specular-button *::after,
+[class*="specular-button"],
+[class*="specular-button"] *,
+[class*="specular-button"]::before,
+[class*="specular-button"]::after,
+[class*="specular-button"] *::before,
+[class*="specular-button"] *::after{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+#personal-home-root .specular-button__light,
+#admin-open-root .specular-button__light,
+.modal-actions .specular-button__light,
+.specular-button__light,
+.specular-button__shine,
+.specular-button__reflection{
+  filter:none!important;
+  -webkit-filter:none!important;
+  opacity:.18!important;
+  box-shadow:none!important;
+}
