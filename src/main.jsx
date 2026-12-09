@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot, createPortal } from "react-dom/client";
 import { GlassLayer, GlassStyles } from "./components/liquid-glass/glass-layer";
 import SpecularButton from "./components/specular-button/SpecularButton";
-import ParticleText from "../js/components/ParticleText.jsx";
+import StrokeText from "../js/components/StrokeText.jsx";
 import GradientASCII from "../js/components/GradientASCII.jsx";
 import "./styles.css";
 
@@ -168,28 +168,16 @@ if (heroPattern) {
 
 if (heroTitle) {
   createRoot(heroTitle).render(
-    <ParticleText
-      text="Game Hub"
-      particleSize={2}
-      density={3}
-      color="#e8f1ff"
-      highlightColor="#38bdf8"
-      highlightMode="motion"
-      shape="circle"
-      intro="spiral"
-      scatter={620}
-      gatherDuration={2200}
-      stagger={360}
-      clickBurst
-      burstStrength={0.8}
-      pointerRepel={34}
-      repelRadius={115}
-      idleDrift={0.45}
-      trigger="mount"
-      fontSize="clamp(4.5rem, 14vw, 9rem)"
-      fontWeight={800}
-      fontFamily="'Noto Sans TC',sans-serif"
-      glow
+    <StrokeText
+      text="遊戲庫"
+      className="library-stroke-title"
+      strokeColor="#c7d9f2"
+      fillColor="#f5f8ff"
+      fontSize={126}
+      strokeWidth={1.8}
+      drawDuration={2.1}
+      fillDelay={0.18}
+      stagger={0.08}
     />
   );
 }
