@@ -208,7 +208,7 @@ function closeModal(id){
    gameMorphAnimation.cancel();
    gameMorphAnimation=null;
   }
-  card.style.opacity="0";
+  card.style.setProperty("opacity","0","important");
   const dx=origin.left-rect.left,dy=origin.top-rect.top;
   const sx=origin.width/rect.width,sy=origin.height/rect.height;
   const duration=Math.max(420,Math.min(760,Math.hypot(dx,dy)*.55+360));
@@ -224,7 +224,7 @@ function closeModal(id){
    if(gameCloseClone!==clone)return;
    clone.remove();
    gameCloseClone=null;gameCloseAnimation=null;
-   card.style.opacity="";
+   card.style.removeProperty("opacity");
    finishCloseModal(id);
    activeGameOrigin=null;gameClosing=false;
   };
