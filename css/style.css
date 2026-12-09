@@ -2081,3 +2081,14 @@ button *::after,
 @media(prefers-reduced-motion:reduce){
   #game-modal.modal-backdrop::before{transition:none!important}
 }
+
+
+/* v1.0.20 — give the outlined library title a little more breathing room. */
+#hero-title-root .stroke-text__outline,
+#hero-title-root .stroke-text__fill{letter-spacing:8px!important;}
+
+/* Keep the backdrop fade in sync with the real-card close morph. */
+#game-modal.modal-backdrop.open.is-closing::before{opacity:0!important;}
+@media(prefers-reduced-motion:reduce){
+ #game-modal.modal-backdrop.open.is-closing::before{transition:none!important;}
+}
