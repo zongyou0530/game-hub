@@ -245,3 +245,47 @@ $("#import-file").addEventListener("change",async e=>{const f=e.target.files[0];
 $("#reset-data").addEventListener("click",()=>{if(confirm("確定還原範例資料？目前草稿會被覆蓋。")){data=structuredClone(SAMPLE);saveDraft();refreshAdmin()}});
 if($("#year"))$("#year").textContent=new Date().getFullYear();resetGameForm();
 loadData();
+
+
+// Liquid-glass touch response: retargets immediately and never queues animations.
+(function(){
+  const selector = [
+    "#personal-home-root .personal-home-button","#admin-open-root .admin-trigger",
+    ".button",".small-button",".admin-tab",".admin-row button",".game-detail-tab",
+    ".modal-close",".filter-chip",".game-card-open",".game-video-card",
+    ".modal-actions .gh-glass-button",".specular-button",".hero-tools .search-box"
+  ].join(",");
+  let active = null;
+  function point(event){
+    const control = event.target.closest?.(selector);
+    if(!control)return null;
+    const rect = control.getBoundingClientRect();
+    const x = Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+    const y = Math.max(0,Math.min(1,(event.clientY-rect.top)/Math.max(1,rect.height)));
+    control.style.setProperty("--liquid-px",(x*100).toFixed(1)+"%");
+    control.style.setProperty("--liquid-py",(y*100).toFixed(1)+"%");
+    return {control,x,y};
+  }
+  document.addEventListener("pointermove",event=>{point(event)},{passive:true});
+  document.addEventListener("pointerdown",event=>{
+    const hit=point(event);
+    if(!hit)return;
+    if(active&&active!==hit.control){
+      active.style.removeProperty("--liquid-sx");
+      active.style.removeProperty("--liquid-sy");
+    }
+    active=hit.control;
+    const stretchX=1+Math.abs(hit.x-.5)*.045;
+    const stretchY=1+Math.abs(hit.y-.5)*.035;
+    active.style.setProperty("--liquid-sx",stretchX.toFixed(3));
+    active.style.setProperty("--liquid-sy",stretchY.toFixed(3));
+  },{passive:true});
+  function settle(){
+    if(!active)return;
+    active.style.removeProperty("--liquid-sx");
+    active.style.removeProperty("--liquid-sy");
+    active=null;
+  }
+  document.addEventListener("pointerup",settle,{passive:true});
+  document.addEventListener("pointercancel",settle,{passive:true});
+})();
