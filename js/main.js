@@ -160,7 +160,7 @@ function openGame(i,sourceCard){
  setGameTab("info");
  const modal=$("#game-modal");
  const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:"13px",modal,panel:null,shell:null};
- if(origin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+ if(origin){
   state.shell=makeLiveCoverShell(sourceVisual,sourceCard,state.sourceRadius);
  }
  gameTransitionState=state;
@@ -230,8 +230,14 @@ async function animateGameCardOpen(state){
  const cover=modal.querySelector("#modal-cover");
  const content=card?.querySelector(".modal-content");
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(!card||!cover||!content||reduce||!origin||!shell){state.phase="open";return}
+ if(!card||!cover||!content){state.phase="open";return}
+ if(!shell||!origin){state.phase="open";return}
  card.classList.add("game-transitioning");
+ if(reduce){
+  dockLiveShell(shell,cover,getComputedStyle(cover).borderRadius,false);
+  state.phase="open";
+  return;
+ }
  const rect=cover.getBoundingClientRect();
  const from={left:origin.left,top:origin.top,width:origin.width,height:origin.height,radius:state.sourceRadius};
  const to={left:rect.left,top:rect.top,width:rect.width,height:rect.height,radius:getComputedStyle(cover).borderRadius};
@@ -274,6 +280,10 @@ async function closeModal(id){
  if(gameTransitionState!==state)return;
  panelJob?.cancel();state.panel=null;
  // Then move the exact same image node back to its original card.
+ if(state.shell&&state.sourceCard&&state.origin&&reduce){
+  dockLiveShell(state.shell,state.sourceCard,state.sourceRadius,true);
+  state.shell=null;
+ }
  if(!reduce&&state.shell&&state.sourceCard&&state.origin){
   const shell=state.shell,rect=shell.getBoundingClientRect();
   Object.assign(shell.style,{
