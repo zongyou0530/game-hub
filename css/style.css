@@ -1915,3 +1915,58 @@ button *::after,
   }
   #game-modal .game-modal-card>.modal-content{animation:none!important}
 }
+
+
+/* v1.0.16 — keep the game overlay mounted so opacity and backdrop blur can interpolate. */
+#game-modal.modal-backdrop{
+  display:flex!important;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  background:rgba(5,6,11,.76)!important;
+  -webkit-backdrop-filter:blur(0px) saturate(1)!important;
+  backdrop-filter:blur(0px) saturate(1)!important;
+  transition:
+    opacity 680ms cubic-bezier(.22,.7,.2,1),
+    -webkit-backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    visibility 0s linear 680ms!important;
+}
+#game-modal.modal-backdrop.open{
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+  -webkit-backdrop-filter:blur(16px) saturate(1.12)!important;
+  backdrop-filter:blur(16px) saturate(1.12)!important;
+  transition:
+    opacity 680ms cubic-bezier(.22,.7,.2,1),
+    -webkit-backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    visibility 0s linear 0s!important;
+}
+#game-modal.modal-backdrop.is-closing{
+  opacity:0;
+  pointer-events:none;
+  -webkit-backdrop-filter:blur(0px) saturate(1)!important;
+  backdrop-filter:blur(0px) saturate(1)!important;
+  transition:
+    opacity 680ms cubic-bezier(.22,.7,.2,1),
+    -webkit-backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    backdrop-filter 680ms cubic-bezier(.22,.7,.2,1),
+    visibility 0s linear 680ms!important;
+}
+#game-modal.open .game-modal-card,
+#game-modal .game-modal-card{
+  animation:none!important;
+  opacity:1!important;
+}
+#game-modal .game-modal-card>.modal-content{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  #game-modal.modal-backdrop,
+  #game-modal.modal-backdrop.open,
+  #game-modal.modal-backdrop.is-closing{
+    transition:none!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
