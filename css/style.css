@@ -2232,3 +2232,17 @@ button *::after,
   background:#000!important;
   background-color:#000!important;
 }
+
+
+/* v1.0.32 — keep the moving image above its transparent clipping shell. */
+.game-cover-transition-ghost{
+  background:transparent!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+}
+.game-cover-transition-ghost>img,
+.game-cover-transition-ghost>.game-card-fallback{
+  z-index:0!important;
+  border-radius:0!important;
+}
