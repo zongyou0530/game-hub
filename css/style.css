@@ -1622,3 +1622,32 @@ button,
     top:10px!important;left:10px!important;
   }
 }
+
+
+/* 2026-12-09 — right-size invite and QR actions in game details */
+#game-modal #modal-actions .gh-glass-button,
+#game-modal #modal-actions .specular-button,
+#game-modal #modal-actions button,
+#game-modal #modal-actions a.button{
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:500!important;
+  letter-spacing:.015em!important;
+  min-height:40px!important;
+  padding:0 17px!important;
+}
+#game-modal #modal-actions .gh-glass-button *,
+#game-modal #modal-actions .specular-button *{
+  font-size:inherit!important;
+  line-height:inherit!important;
+}
+@media(max-width:640px){
+  #game-modal #modal-actions .gh-glass-button,
+  #game-modal #modal-actions .specular-button,
+  #game-modal #modal-actions button,
+  #game-modal #modal-actions a.button{
+    font-size:11px!important;
+    min-height:38px!important;
+    padding:0 14px!important;
+  }
+}
