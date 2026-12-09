@@ -2275,3 +2275,33 @@ button *::after,
   overflow:hidden!important;
 }
 #game-modal .game-modal-card.game-transitioning #modal-cover .modal-cover-shade{opacity:0!important;}
+
+
+/* v1.0.35 — stable card-sized cover morph; avoid Safari mask compositing artifacts. */
+.game-cover-live-shell{
+  display:block!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  contain:paint;
+  transform:translateZ(0);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  background:transparent!important;
+}
+.game-cover-live-shell>img,
+.game-cover-live-shell>.game-card-fallback{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  border-radius:0!important;
+  transform:none!important;
+}
+.game-cover-live-shell>.game-card-fallback{display:grid!important}
