@@ -1857,3 +1857,13 @@ button *::after,
   opacity:.16!important;
   box-shadow:none!important;
 }
+
+
+/* v1.0.14 — shared-card expansion for game details */
+#game-modal .game-modal-card{
+  transform-origin:top left;
+  will-change:transform;
+}
+@media(prefers-reduced-motion:reduce){
+  #game-modal .game-modal-card{will-change:auto}
+}
