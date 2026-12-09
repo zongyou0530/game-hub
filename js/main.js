@@ -201,7 +201,7 @@ async function animateGameCardOpen(state){
  if(logoAnim){logoAnim.cancel();if(sourceLogo){sourceLogo.style.opacity="0";sourceLogo.style.filter="blur(9px)"}}
  if(shade){state.shadeAnimation?.cancel();shade.style.opacity="1";state.shadeAnimation=null}
  const panelAnim=runAnimation(content,
-  [{opacity:0,transform:"translate3d(0,42px,0)",clipPath:"inset(100% 0 0 0)"},{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"}],
+  [{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 100% 0)"},{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"}],
   {duration:560,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
  state.panel=panelAnim;await waitAnimation(panelAnim);if(gameTransitionState!==state)return;
  panelAnim?.cancel();state.panel=null;content.style.opacity="";content.style.transform="";content.style.clipPath="";
@@ -221,7 +221,7 @@ async function closeModal(id){
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!reduce&&content){
   const panelClose=runAnimation(content,
-   [{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"},{opacity:0,transform:"translate3d(0,42px,0)",clipPath:"inset(100% 0 0 0)"}],
+   [{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 0 0)"},{opacity:1,transform:"translate3d(0,0,0)",clipPath:"inset(0 0 100% 0)"}],
    {duration:500,easing:"cubic-bezier(.4,0,.8,.3)",fill:"both"});
   await waitAnimation(panelClose);panelClose?.cancel();
  }
