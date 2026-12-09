@@ -2177,3 +2177,34 @@ button *::after,
 #game-modal #modal-cover{will-change:opacity}
 #game-modal .game-modal-card.game-transitioning #modal-cover{opacity:0!important}
 .game-cover-transition-ghost{position:fixed!important;z-index:10001!important;pointer-events:none!important}
+
+
+/* v1.0.29 — keep the card cover rounded during the morph; retract the black panel and its content as one layer. */
+#game-modal .game-modal-card{
+  background:transparent!important;
+}
+#game-modal .game-modal-card .modal-content{
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+#game-modal .game-modal-card.game-transitioning{
+  background:transparent!important;
+}
+#game-modal .game-modal-card.game-transitioning .modal-content{
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+}
+#game-modal .game-modal-card.game-panel-reveal .modal-content{
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  overflow:hidden!important;
+}
+.game-cover-transition-ghost{
+  border-radius:var(--game-cover-morph-radius,inherit);
+  overflow:hidden!important;
+}

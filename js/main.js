@@ -159,7 +159,7 @@ function openGame(i,sourceCard){
  $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
  setGameTab("info");
  const modal=$("#game-modal");modal.classList.remove("is-closing");showModal("game-modal");
- const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceVisual?getComputedStyle(sourceVisual).borderRadius:(sourceCard?getComputedStyle(sourceCard).borderRadius:"10px"),modal,panel:null,ghost:null};
+ const state={phase:"opening",sourceCard,sourceVisual,sourceLogo:sourceCard?.querySelector(".game-card-content")||null,origin,sourceRadius:sourceCard?getComputedStyle(sourceCard).borderRadius:(sourceVisual?getComputedStyle(sourceVisual).borderRadius:"10px"),modal,panel:null,ghost:null};
  // Hide the destination cover before the browser can paint the newly opened modal.
  if(origin&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){modal.querySelector(".game-modal-card")?.classList.add("game-transitioning");$("#modal-cover").style.opacity="0";}
  gameTransitionState=state;state.openPromise=animateGameCardOpen(state);
@@ -172,7 +172,7 @@ function runAnimation(element,keyframes,options){
  try{return element.animate(keyframes,options)}catch(error){console.warn("Game Hub transition animation unavailable",error);return null}
 }
 function waitAnimation(animation){return animation?animation.finished.catch(()=>{}):Promise.resolve()}
-function makeCoverGhost(source){
+function makeCoverGhost(source,cornerRadius){
  if(!source)return null;
  const rect=source.getBoundingClientRect();
  if(!rect.width||!rect.height)return null;
@@ -187,7 +187,7 @@ function makeCoverGhost(source){
   margin:"0",padding:"0",zIndex:"10001",pointerEvents:"none",
   transform:"none",opacity:"1",visibility:"visible",
   objectFit:"cover",objectPosition:getComputedStyle(source).objectPosition||"center",
-  borderRadius:getComputedStyle(source).borderRadius||"0px",
+  borderRadius:cornerRadius||getComputedStyle(source).borderRadius||"0px",
   boxSizing:"border-box",willChange:"left,top,width,height,border-radius"
  });
  if(ghost.tagName==="IMG"){ghost.style.display="block";ghost.style.background="transparent"}
@@ -210,7 +210,7 @@ async function animateGameCardOpen(state){
  card.classList.add("game-transitioning");
  const targetRect=cover.getBoundingClientRect();
  const target={left:targetRect.left,top:targetRect.top,width:targetRect.width,height:targetRect.height,radius:getComputedStyle(cover).borderRadius};
- const ghost=makeCoverGhost(sourceVisual);state.ghost=ghost;
+ const ghost=makeCoverGhost(sourceVisual,state.sourceRadius);state.ghost=ghost;
  cover.style.opacity="0";
  content.style.clipPath="inset(0 0 100% 0)";
  if(sourceLogo)state.logoAnimation=runAnimation(sourceLogo,[{opacity:1,filter:"blur(0px)"},{opacity:0,filter:"blur(5px)"}],{duration:360,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
@@ -251,7 +251,7 @@ async function closeModal(id){
   const r=coverImage.getBoundingClientRect();
   const from={left:r.left,top:r.top,width:r.width,height:r.height,radius:getComputedStyle(cover).borderRadius};
   const to={left:state.origin.left,top:state.origin.top,width:state.origin.width,height:state.origin.height,radius:state.sourceRadius||"10px"};
-  const ghost=makeCoverGhost(coverImage);state.ghost=ghost;cover.style.opacity="0";
+  const ghost=makeCoverGhost(coverImage,state.sourceRadius);state.ghost=ghost;cover.style.opacity="0";
   if(ghost){const move=animateGhost(ghost,from,to,860,"cubic-bezier(.62,0,.88,.42)");state.coverAnimation=move;jobs.push(waitAnimation(move))}
  }
  if(!reduce&&state.sourceLogo){
