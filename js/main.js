@@ -170,8 +170,8 @@ function animateGameCardOpen(){
  card.style.transformOrigin="top left";
  card.style.willChange="transform";
  gameMorphAnimation=card.animate(
-  [{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`},{transform:"translate3d(0,0,0) scale(1,1)"}],
-  {duration:820,easing:"cubic-bezier(.22,.75,.18,1)",fill:"both"}
+  [{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:"14px"},{transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"17px"}],
+  {duration:900,easing:"cubic-bezier(.18,.82,.22,1)",fill:"both"}
  );
  gameMorphAnimation.onfinish=()=>{if(!gameClosing)clearGameMorph(card)};
 }
@@ -180,7 +180,6 @@ function closeModal(id){
  if(id!=="game-modal"){finishCloseModal(id);return}
  if(gameClosing)return;
  gameClosing=true;
- modal.classList.add("is-closing");
  const card=modal.querySelector(".game-modal-card");
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(card&&!reduce&&activeGameOrigin){
@@ -195,8 +194,8 @@ function closeModal(id){
   card.style.transformOrigin="top left";
   card.style.willChange="transform";
   gameMorphAnimation=card.animate(
-   [{transform:"translate3d(0,0,0) scale(1,1)"},{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`}],
-   {duration:680,easing:"cubic-bezier(.55,0,.8,.25)",fill:"both"}
+   [{transform:"translate3d(0,0,0) scale(1,1)",borderRadius:"17px"},{transform:`translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})`,borderRadius:"14px"}],
+   {duration:760,easing:"cubic-bezier(.62,0,.84,.32)",fill:"both"}
   );
   gameMorphAnimation.onfinish=()=>{clearGameMorph(card);finishCloseModal(id);activeGameOrigin=null;gameClosing=false};
   return;
