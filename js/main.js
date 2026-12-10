@@ -23,10 +23,87 @@ const safe = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;","
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function assetPath(path){return path||""}
 const qrImageCache=new Map();
+const gameCoverCache=new Map();
+let searchRenderTimer=0, renderedSearchQuery=null, hasRenderedGames=false, countAnimationFrame=0;
 function preloadQrImage(url){if(!url)return Promise.resolve(null);if(qrImageCache.has(url))return qrImageCache.get(url);const img=new Image();img.decoding="async";img.fetchPriority="low";img.src=assetPath(url);const ready=img.decode?img.decode().then(()=>img).catch(()=>null):new Promise(resolve=>{img.onload=()=>resolve(img);img.onerror=()=>resolve(null)});qrImageCache.set(url,ready);return ready}
 function preloadGameQrs(){const load=()=>data.games.forEach(g=>{if(g.qrcode)preloadQrImage(g.qrcode)});if("requestIdleCallback" in window)requestIdleCallback(load,{timeout:1800});else setTimeout(load,500)}
+function preloadCoverAsset(url){
+ if(!url)return Promise.resolve(null);
+ if(gameCoverCache.has(url))return gameCoverCache.get(url);
+ const task=(attempt=0)=>new Promise(resolve=>{
+  const image=new Image();image.decoding="async";image.fetchPriority=attempt===0?"high":"auto";
+  image.onload=async()=>{try{if(image.decode)await image.decode()}catch{}resolve(image)};
+  image.onerror=()=>{if(attempt<2)setTimeout(()=>resolve(task(attempt+1)),350*(attempt+1));else resolve(null)};
+  if(attempt===0)image.src=assetPath(url);
+  else{try{const retry=new URL(assetPath(url),document.baseURI);retry.searchParams.set("gh-retry",String(attempt));image.src=retry.href}catch{image.src=assetPath(url)}}
+ });
+ const promise=task();gameCoverCache.set(url,promise);return promise;
+}
+async function hydrateGameCover(img){
+ const url=img?.dataset.coverSrc;if(!url)return;
+ img.classList.add("is-loading");
+ const loaded=await preloadCoverAsset(url);
+ if(!img.isConnected)return;
+ if(!loaded){img.classList.remove("is-loading");img.classList.add("is-error");return}
+ img.src=loaded.src;
+ try{if(img.decode)await img.decode()}catch{}
+ if(img.isConnected){img.classList.remove("is-loading");img.classList.add("is-loaded");img.closest(".game-card")?.classList.add("has-cover")}
+}
+function preloadGameCovers(){
+ $(".game-card-image[data-cover-src]").forEach((img,index)=>{
+  img.fetchPriority=index<3?"high":"auto";
+  hydrateGameCover(img);
+ });
+}
+function initLibraryInteractions(){
+ const hero=$(".library-hero"),tools=$(".hero-tools"),grid=$("#game-grid");
+ if(hero&&tools&&!$("#search-sticky-shell")){
+  const dock=document.createElement("div");dock.id="search-sticky-shell";dock.className="search-sticky-shell";
+  hero.insertAdjacentElement("afterend",dock);dock.appendChild(tools);
+ }
+ if(grid&&!$("#game-count")){
+  const count=document.createElement("div");count.id="game-count";count.className="game-count";count.setAttribute("aria-live","polite");
+  count.innerHTML='<span class="game-count-number">07</span><span class="game-count-label"> GAMES</span>';
+  grid.before(count);
+ }
+ let scrollFrame=0;
+ const updateScrollState=()=>{
+  if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(()=>{
+   const y=window.scrollY||document.documentElement.scrollTop||0;
+   document.body.classList.toggle("is-scrolled",y>100);
+   document.documentElement.style.setProperty("--library-scroll",Math.min(1,y/900).toFixed(3));
+   scrollFrame=0;
+  });
+ };
+ window.addEventListener("scroll",updateScrollState,{passive:true});updateScrollState();
+}
+function animateGameCount(value){
+ const node=$("#game-count .game-count-number");if(!node)return;
+ cancelAnimationFrame(countAnimationFrame);
+ const start=Number(node.textContent)||0,begin=performance.now(),duration=420;
+ const tick=now=>{
+  const t=Math.min(1,(now-begin)/duration),eased=1-Math.pow(1-t,3);
+  node.textContent=String(Math.round(start+(value-start)*eased)).padStart(2,"0");
+  if(t<1)countAnimationFrame=requestAnimationFrame(tick);
+ };
+ countAnimationFrame=requestAnimationFrame(tick);
+}
+function observeGameCards(cards){
+ if(!cards.length)return;
+ if(!("IntersectionObserver" in window)){
+  cards.forEach((card,index)=>setTimeout(()=>card.classList.add("is-visible"),index*65));return;
+ }
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   entry.target.classList.add("is-visible");observer.unobserve(entry.target);
+  });
+ },{root:null,rootMargin:"0px 0px -5% 0px",threshold:.08});
+ cards.forEach(card=>observer.observe(card));
+}
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:""}catch{return""}}
-async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];renderAll();preloadGameQrs()}
+async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];initLibraryInteractions();renderAll();preloadGameQrs();preloadGameCovers()}
 async function saveDraft(){renderAll();preloadGameQrs();$("#admin-status").textContent="正在建立 GitHub 備份並發布資料…";try{await api("/api/data",{method:"PUT",body:JSON.stringify(data)});$("#admin-status").textContent="雲端發布成功：已先備份 GitHub 舊資料，再更新正式資料。";toast("雲端資料已發布")}catch(e){$("#admin-status").textContent="雲端發布失敗：本次變更尚未同步，請勿重新整理；請檢查登入或 API 設定後重試。"+e.message;toast("發布失敗，請勿重新整理頁面")}}
 function fitGameCardLogos(){
  $$(".game-card-logo-frame").forEach(frame=>{
@@ -62,33 +139,51 @@ function fitGameCardLogos(){
 
  });
 }
-function renderGames(){
- const q=$("#game-search").value.trim().toLowerCase();
- const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
- $("#game-grid").innerHTML=games.length?games.map(g=>{
-  const i=data.games.indexOf(g);
-  const logoSize=Math.round(Math.max(24,Math.min(120,Number(g.logo_size)||52)));
-  const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
-  const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
-  const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-frame-height:48px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="lazy" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
-  const cover=g.cover?'<img class="game-card-image" src="'+safe(assetPath(g.cover))+'" alt="" loading="lazy">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
-  return '<article class="game-card spotlight-card" data-game="'+i+'" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
- }).join(""):'<div class="empty-state">找不到符合條件的遊戲。</div>';
- fitGameCardLogos();
- $$(".game-card").forEach(el=>{
-  el.addEventListener("click",()=>openGame(+el.dataset.game,el));
-  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game,el)}});
-  el.addEventListener("pointermove",e=>{
-   if(e.pointerType!=="mouse")return;
-   const r=el.getBoundingClientRect();
-   el.style.setProperty("--spotlight-x",(e.clientX-r.left)+"px");
-   el.style.setProperty("--spotlight-y",(e.clientY-r.top)+"px");
-   const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
-   el.style.setProperty("--tilt-x",(px*10).toFixed(2)+"deg");
-   el.style.setProperty("--tilt-y",(-py*10).toFixed(2)+"deg");
+function renderGames(searchTransition=false){
+ const grid=$("#game-grid"),input=$("#game-search");if(!grid||!input)return;
+ const q=input.value.trim().toLowerCase();
+ const paint=()=>{
+  const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
+  animateGameCount(games.length);
+  grid.classList.toggle("is-empty",!games.length);
+  grid.innerHTML=games.length?games.map((g,index)=>{
+   const i=data.games.indexOf(g);
+   const logoX=Math.round(Math.max(-100,Math.min(100,Number(g.logo_x)||0)));
+   const logoY=Math.round(Math.max(-50,Math.min(50,Number(g.logo_y)||0)));
+   const logo=g.logo?'<span class="game-card-logo-frame" style="--game-logo-frame-height:48px;--game-logo-x:'+logoX+'px;--game-logo-y:'+logoY+'px"><img class="game-card-logo" src="'+safe(assetPath(g.logo))+'" alt="'+safe(g.name)+'" loading="eager" decoding="async"></span>':'<span class="game-card-title">'+safe(g.name)+'</span>';
+   const cover=g.cover?'<span class="game-card-image-placeholder" aria-hidden="true"></span><img class="game-card-image is-loading" data-cover-src="'+safe(assetPath(g.cover))+'" alt="" decoding="async">':'<div class="game-card-fallback">'+safe(g.name)+'</div>';
+   return '<article class="game-card spotlight-card is-pending" data-game="'+i+'" style="--card-delay:'+Math.min(index*(hasRenderedGames?48:72),420)+'ms" tabindex="0" role="button" aria-label="開啟 '+safe(g.name)+'">'+cover+'<div class="game-card-overlay"></div><div class="game-card-content">'+logo+'<span class="game-card-open">↗</span></div><span class="game-card-spotlight"></span></article>';
+  }).join(""):'<div class="empty-state search-empty-state"><span class="empty-search-icon" aria-hidden="true">⌕</span><strong>找不到這款遊戲</strong><span>試試其他關鍵字</span></div>';
+  fitGameCardLogos();
+  const cards=$$(".game-card");
+  observeGameCards(cards);
+  cards.forEach(el=>{
+   el.addEventListener("click",()=>openGame(+el.dataset.game,el));
+   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame(+el.dataset.game,el)}});
+   el.addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse")return;
+    const r=el.getBoundingClientRect();
+    el.style.setProperty("--spotlight-x",(e.clientX-r.left)+"px");
+    el.style.setProperty("--spotlight-y",(e.clientY-r.top)+"px");
+    const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+    el.style.setProperty("--tilt-x",(px*12).toFixed(2)+"deg");
+    el.style.setProperty("--tilt-y",(-py*12).toFixed(2)+"deg");
+   });
+   el.addEventListener("pointerleave",()=>{el.style.setProperty("--tilt-x","0deg");el.style.setProperty("--tilt-y","0deg")});
+   el.addEventListener("pointerdown",()=>el.classList.add("is-pressed"));
+   ["pointerup","pointercancel","pointerleave"].forEach(type=>el.addEventListener(type,()=>el.classList.remove("is-pressed")));
   });
-  el.addEventListener("pointerleave",()=>{el.style.setProperty("--tilt-x","0deg");el.style.setProperty("--tilt-y","0deg")});
- });
+  preloadGameCovers();
+  renderedSearchQuery=q;hasRenderedGames=true;
+ };
+ if(searchTransition&&renderedSearchQuery!==null&&renderedSearchQuery!==q&&grid.querySelector(".game-card")){
+  clearTimeout(searchRenderTimer);
+  grid.classList.add("is-filtering");
+  grid.querySelectorAll(".game-card").forEach(card=>card.classList.add("is-filtering-out"));
+  searchRenderTimer=setTimeout(()=>{grid.classList.remove("is-filtering");paint()},190);
+ }else{
+  clearTimeout(searchRenderTimer);grid.classList.remove("is-filtering");paint();
+ }
 }
 function renderVideos(){
  const list=$("#game-video-list");
@@ -264,7 +359,7 @@ $$("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.datase
 $$(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$$(".modal-backdrop.open").forEach(m=>closeModal(m.id))});
 $("#copy-id").addEventListener("click",async()=>{if(!activeGame?.player_id)return toast("沒有可複製的玩家 ID");try{await navigator.clipboard.writeText(activeGame.player_id);toast("玩家 ID 已複製")}catch{toast("瀏覽器不允許複製，請手動選取")}});
-$("#game-search").addEventListener("input",renderGames);
+$("#game-search").addEventListener("input",()=>renderGames(true));
 let pageLightFrame=0;
 window.addEventListener("pointermove",event=>{if(event.pointerType!=="mouse"||pageLightFrame)return;pageLightFrame=requestAnimationFrame(()=>{document.body.style.setProperty("--page-light-x",event.clientX+"px");document.body.style.setProperty("--page-light-y",event.clientY+"px");pageLightFrame=0})},{passive:true});
 $$("[data-nav]").forEach(a=>a.addEventListener("click",()=>{$$("[data-nav]").forEach(x=>x.classList.toggle("active",x===a))}));
