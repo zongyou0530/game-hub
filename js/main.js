@@ -131,7 +131,9 @@ function showModal(id){
   if(id==="game-modal"){
    const cover=modal.querySelector("#modal-cover"),content=modal.querySelector(".modal-content"),card=modal.querySelector(".game-modal-card");
    if(cover)cover.replaceChildren();
-   if(content){content.style.clipPath="";content.style.visibility=""}
+   if(content){content.style.clipPath="";content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility=""}
+   if(modal)modal.style.alignItems="";
+   if(card)card.style.marginTop="";
    card?.classList.remove("game-transitioning","game-panel-reveal");
   }
   modal.classList.remove("is-closing");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
@@ -208,10 +210,21 @@ async function animateGameCardOpen(state){
   const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(!card||!cover||!content){state.phase="open";return}
   if(!shell||!origin){state.phase="open";return}
-  card.classList.add("game-transitioning");content.style.clipPath="inset(0 0 100% 0)";content.style.visibility="hidden";
+  card.classList.add("game-transitioning");
   await waitForVisualReady(visual);if(gameTransitionState!==state)return;
   sourceCard.classList.add("is-transition-source");shell.style.visibility="visible";
-  if(reduce){dockLiveShell(shell,cover,"0px");content.style.clipPath="";content.style.visibility="";card.classList.remove("game-transitioning");state.phase="open";return}
+  if(reduce){dockLiveShell(shell,cover,"0px");card.classList.remove("game-transitioning");state.phase="open";return}
+  // Measure the fully expanded dialog first, then pin its top edge.
+  // This keeps the cover stationary while the information panel grows below it.
+  const expandedRect=card.getBoundingClientRect();
+  const modalPadding=parseFloat(getComputedStyle(modal).paddingTop)||0;
+  modal.style.alignItems="flex-start";
+  card.style.marginTop=Math.max(0,expandedRect.top-modalPadding)+"px";
+  const panelHeight=content.getBoundingClientRect().height;
+  content.style.height="0px";
+  content.style.flex="0 0 auto";
+  content.style.overflow="hidden";
+  content.style.visibility="visible";
   const rect=cover.getBoundingClientRect();
   const from={left:origin.left,top:origin.top,width:origin.width,height:origin.height,radius:state.sourceRadius,borderWidth:state.sourceBorderWidth,borderColor:state.sourceBorderColor};
   const to={left:rect.left,top:rect.top,width:rect.width,height:rect.height,radius:"0px",borderWidth:"0px",borderColor:"transparent"};
@@ -219,10 +232,14 @@ async function animateGameCardOpen(state){
   const visualMove=animateLiveVisual(visual,visual?.style.transform,"none",visual?.style.filter,"none",680,"cubic-bezier(.22,.72,.18,1)");
   state.coverAnimation=move;await Promise.all([waitAnimation(move),waitAnimation(visualMove)]);if(gameTransitionState!==state)return;
   move?.cancel();visualMove?.cancel();if(visual){visual.style.transform="none";visual.style.filter="none"}
-  dockLiveShell(shell,cover,"0px");card.classList.add("game-panel-reveal");content.style.visibility="visible";
-  const panel=runAnimation(content,[{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:520,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
+  dockLiveShell(shell,cover,"0px");
+  card.classList.add("game-panel-reveal");
+  const panel=runAnimation(content,[{height:"0px"},{height:panelHeight+"px"}],{duration:520,easing:"cubic-bezier(.18,.78,.2,1)",fill:"both"});
   state.panel=panel;await waitAnimation(panel);if(gameTransitionState!==state)return;
-  panel?.cancel();state.panel=null;content.style.clipPath="";card.classList.remove("game-panel-reveal","game-transitioning");state.coverAnimation=null;state.phase="open";
+  panel?.cancel();state.panel=null;
+  content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility="";
+  card.classList.remove("game-panel-reveal","game-transitioning");
+  state.coverAnimation=null;state.phase="open";
 }
 async function closeModal(id){
   const modal=$("#"+id);if(!modal)return;if(id!=="game-modal"){finishCloseModal(id);return}
@@ -233,12 +250,20 @@ async function closeModal(id){
   const card=modal.querySelector(".game-modal-card"),content=card?.querySelector(".modal-content"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   card?.classList.remove("game-panel-reveal");card?.classList.add("game-transitioning");
   if(content){
-   content.style.visibility="visible";
-   if(!reduce){const panel=runAnimation(content,[{clipPath:"inset(0 0 0 0)"},{clipPath:"inset(0 0 100% 0)"}],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"});state.panel=panel;if(panel)await waitAnimation(panel);if(gameTransitionState!==state)return;panel?.cancel();state.panel=null}
-   content.style.clipPath="inset(0 0 100% 0)";content.style.visibility="hidden";
+   const panelHeight=content.getBoundingClientRect().height;
+   if(!reduce){
+    content.style.height=panelHeight+"px";
+    content.style.flex="0 0 auto";
+    content.style.overflow="hidden";
+    content.style.visibility="visible";
+    const panel=runAnimation(content,[{height:panelHeight+"px"},{height:"0px"}],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"});
+    state.panel=panel;if(panel)await waitAnimation(panel);if(gameTransitionState!==state)return;panel?.cancel();state.panel=null;
+   }
+   content.style.height="0px";content.style.flex="0 0 auto";content.style.overflow="hidden";content.style.visibility="hidden";
   }
   if(gameTransitionState!==state)return;
-  // The information panel is fully retracted before the cover begins returning.
+  // The panel now has zero layout height, so the cover remains in place
+  // and no transparent, full-size dialog area leaks the blurred page behind it.
   modal.classList.add("is-closing");
   const shell=state.shell,sourceCard=state.sourceCard;
   if(shell&&sourceCard&&!reduce){
@@ -256,7 +281,9 @@ async function closeModal(id){
    shell.remove();state.shell=null;restoreTransitionSource(state);
   }else{shell?.remove();state.shell=null;restoreTransitionSource(state);if(!reduce)await waitDuration(680)}
   if(gameTransitionState!==state)return;
-  if(content){content.style.clipPath="";content.style.visibility=""}
+  if(content){content.style.clipPath="";content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility=""}
+  if(modal)modal.style.alignItems="";
+  if(card)card.style.marginTop="";
   card?.classList.remove("game-transitioning","game-panel-reveal");
   finishCloseModal(id);gameTransitionState=null;gameClosing=false;activeGame=null;
 }
