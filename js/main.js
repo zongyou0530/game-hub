@@ -130,6 +130,7 @@ function showModal(id){
   clearTimeout(modal._closeTimer);
   if(id==="game-modal"){
    const cover=modal.querySelector("#modal-cover"),content=modal.querySelector(".modal-content"),card=modal.querySelector(".game-modal-card");
+   /* Keep the cover image populated by openGame(). */
    if(content){content.style.clipPath="";content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility=""}
    if(modal)modal.style.alignItems="";
    if(card)card.style.marginTop="";
@@ -239,18 +240,18 @@ async function animateGameCardOpen(state){
   card.classList.remove("game-panel-reveal","game-transitioning");
   state.coverAnimation=null;state.phase="open";
 }
-function closeModal(id){
-  const modal=$("#"+id);
-  if(!modal)return;
+async function closeModal(id){
+  const modal=$("#"+id);if(!modal)return;
   if(id!=="game-modal"){finishCloseModal(id);return}
-  if(modal.classList.contains("is-closing"))return;
-  clearTimeout(modal._closeTimer);
+  if(gameClosing)return;
+  gameClosing=true;
   modal.classList.add("is-closing");
+  clearTimeout(modal._closeTimer);
   modal._closeTimer=setTimeout(()=>{
-    if(modal.classList.contains("is-closing"))finishCloseModal(id);
+    finishCloseModal(id);
     gameClosing=false;
     activeGame=null;
-  },360);
+  },240);
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
