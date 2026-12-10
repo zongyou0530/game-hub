@@ -36,6 +36,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check runtime JavaScript syntax
+        run: node --check js/main.js
       - name: Build React 19 + Tailwind v4
         run: npm run build
       - name: Commit static production build
