@@ -167,8 +167,12 @@ if (heroPattern) {
 }
 
 if (heroTitle) {
-  createRoot(heroTitle).render(
+  const titleRoot = createRoot(heroTitle);
+  let titleCycle = 0;
+  let hasScrolledAway = false;
+  const renderTitle = () => titleRoot.render(
     <StrokeText
+      key={titleCycle}
       text="遊戲庫"
       className="library-stroke-title"
       strokeColor="#c7d9f2"
@@ -176,9 +180,18 @@ if (heroTitle) {
       fontSize={126}
       fontWeight={500}
       strokeWidth={0.8}
-      drawDuration={2.1}
-      fillDelay={0.18}
-      stagger={0.08}
+      drawDuration={2.7}
+      fillDelay={0.2}
+      stagger={0.1}
     />
   );
+  renderTitle();
+  window.addEventListener("scroll", () => {
+    if (window.scrollY > 260) hasScrolledAway = true;
+    else if (hasScrolledAway) {
+      hasScrolledAway = false;
+      titleCycle += 1;
+      renderTitle();
+    }
+  }, { passive: true });
 }
