@@ -157,8 +157,8 @@ function openGame(i,sourceCard){
   $('[data-game-tab="journal"]').hidden=!hasMinecraftContent;
   $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
   setGameTab("info");
-  const modal=$("#game-modal"),cardRect=sourceCard?.getBoundingClientRect(),cardStyle=sourceCard?getComputedStyle(sourceCard):null;
-  const state={phase:"opening",sourceCard,sourceVisual,sourceOverlay,origin:cardRect?{left:cardRect.left,top:cardRect.top,width:cardRect.width,height:cardRect.height}:null,sourceRadius:cardStyle?.borderRadius||"13px",sourceBorderWidth:cardStyle?.borderTopWidth||"0px",sourceBorderColor:cardStyle?.borderTopColor||"transparent",sourceBorderStyle:cardStyle?.borderTopStyle||"solid",modal,panel:null,shell:null,visual:null};
+  const modal=$("#game-modal"),visualRect=sourceVisual?.getBoundingClientRect(),cardStyle=sourceCard?getComputedStyle(sourceCard):null;
+  const state={phase:"opening",sourceCard,sourceVisual,sourceOverlay,origin:visualRect?{left:visualRect.left,top:visualRect.top,width:visualRect.width,height:visualRect.height}:null,sourceRadius:cardStyle?.borderRadius||"14px",sourceBorderWidth:"0px",sourceBorderColor:"transparent",sourceBorderStyle:"solid",modal,panel:null,shell:null,visual:null};
   if(sourceCard&&sourceVisual){const live=makeLiveCoverShell(sourceVisual,sourceOverlay,sourceCard,state.origin);if(live){state.shell=live.shell;state.visual=live.visual}}
   gameTransitionState=state;showModal("game-modal");state.openPromise=animateGameCardOpen(state);
 }
@@ -195,7 +195,8 @@ function makeLiveCoverShell(source,sourceOverlay,sourceCard,originRect){
 function restoreTransitionSource(state){if(state)state.sourceCard?.classList.remove("is-transition-source")}
 function animateLiveShell(shell,from,to,duration,easing){
   if(!shell)return null;
-  return runAnimation(shell,[{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",borderRadius:from.radius,borderWidth:from.borderWidth,borderColor:from.borderColor},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",borderRadius:to.radius,borderWidth:to.borderWidth,borderColor:to.borderColor}],{duration,easing,fill:"both"});
+  const corners=(radius)=>({borderTopLeftRadius:radius,borderTopRightRadius:radius,borderBottomRightRadius:radius,borderBottomLeftRadius:radius});
+  return runAnimation(shell,[{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",...corners(from.radius),borderWidth:from.borderWidth,borderColor:from.borderColor},{left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",...corners(to.radius),borderWidth:to.borderWidth,borderColor:to.borderColor}],{duration,easing,fill:"both"});
 }
 function animateLiveVisual(visual,fromTransform,toTransform,fromFilter,toFilter,duration,easing){
   if(!visual)return null;
