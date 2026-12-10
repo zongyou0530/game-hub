@@ -44,7 +44,7 @@ async function hydrateGameCover(img){
  img.classList.add("is-loading");
  const loaded=await preloadCoverAsset(url);
  if(!img.isConnected)return;
- if(!loaded){img.classList.remove("is-loading");img.classList.add("is-error");return}
+ if(!loaded){img.classList.remove("is-loading");img.classList.add("is-error");img.closest(".game-card")?.classList.add("has-cover-error");return}
  img.src=loaded.src;
  try{if(img.decode)await img.decode()}catch{}
  if(img.isConnected){img.classList.remove("is-loading");img.classList.add("is-loaded");img.closest(".game-card")?.classList.add("has-cover")}
