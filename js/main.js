@@ -90,17 +90,8 @@ function animateGameCount(value){
  countAnimationFrame=requestAnimationFrame(tick);
 }
 function observeGameCards(cards){
- if(!cards.length)return;
- if(!("IntersectionObserver" in window)){
-  cards.forEach((card,index)=>setTimeout(()=>card.classList.add("is-visible"),index*65));return;
- }
- const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   if(!entry.isIntersecting)return;
-   entry.target.classList.add("is-visible");observer.unobserve(entry.target);
-  });
- },{root:null,rootMargin:"0px 0px -5% 0px",threshold:.08});
- cards.forEach(card=>observer.observe(card));
+ // Cards animate once when the result list is rendered; scrolling never hides or replays them.
+ cards.forEach(card=>card.classList.add("is-visible"));
 }
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:""}catch{return""}}
 async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];initLibraryInteractions();renderAll();preloadGameQrs();preloadGameCovers()}
