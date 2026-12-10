@@ -251,7 +251,7 @@ async function closeModal(id){
     finishCloseModal(id);
     gameClosing=false;
     activeGame=null;
-  },240);
+  },520);
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
