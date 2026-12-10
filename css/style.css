@@ -1521,3 +1521,45 @@ button *::after,
 /* v1.0.20 — give the outlined library title a little more breathing room. */
 #hero-title-root .stroke-text__outline,
 #hero-title-root .stroke-text__fill{letter-spacing:8px!important;}
+
+/* Game detail modal — full-width cover, safe close control, slower motion. */
+#game-modal .game-modal-card{
+  display:flex!important;flex-direction:column!important;position:relative!important;
+  width:min(760px,calc(100vw - 32px))!important;max-height:min(90dvh,900px)!important;overflow:hidden!important;
+}
+#game-modal .modal-game-cover{
+  position:relative!important;display:block!important;flex:0 0 auto!important;width:100%!important;
+  height:clamp(210px,40vw,360px)!important;min-height:0!important;max-height:none!important;
+  aspect-ratio:16/9!important;overflow:hidden!important;
+}
+#game-modal .modal-game-cover>img{
+  position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+}
+#game-modal .game-modal-card>.modal-close{
+  position:absolute!important;top:max(12px,env(safe-area-inset-top))!important;right:12px!important;z-index:30!important;
+  display:grid!important;place-items:center!important;box-sizing:border-box!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;padding:0!important;line-height:1!important;font-size:27px!important;
+  overflow:visible!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:12px!important;
+  background:rgba(10,12,16,.78)!important;color:#fff!important;box-shadow:0 4px 18px rgba(0,0,0,.35)!important;
+}
+#game-modal .game-modal-card>.modal-content{
+  position:relative!important;z-index:2!important;flex:1 1 auto!important;min-height:0!important;
+  overflow-y:auto!important;margin-top:-1px!important;
+}
+.modal-backdrop.open{animation:backdrop-in .52s ease both!important}
+.modal-backdrop.open .modal{animation:modal-in .62s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes modal-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.modal-backdrop.is-closing{animation:backdrop-out .52s ease both!important}
+.modal-backdrop.is-closing .modal{animation:modal-out .52s cubic-bezier(.4,0,.2,1) both!important}
+@keyframes backdrop-out{from{opacity:1}to{opacity:0}}
+@keyframes modal-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(12px)}}
+@media(max-width:640px){
+  #game-modal .game-modal-card{width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;border-radius:16px!important}
+  #game-modal .modal-game-cover{height:clamp(190px,56vw,260px)!important}
+  #game-modal .game-modal-card>.modal-close{top:12px!important;right:12px!important;width:42px!important;height:42px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .modal-backdrop.open,.modal-backdrop.open .modal,.modal-backdrop.is-closing,.modal-backdrop.is-closing .modal{animation:none!important}
+}
