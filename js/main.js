@@ -130,7 +130,6 @@ function showModal(id){
   clearTimeout(modal._closeTimer);
   if(id==="game-modal"){
    const cover=modal.querySelector("#modal-cover"),content=modal.querySelector(".modal-content"),card=modal.querySelector(".game-modal-card");
-   if(cover)cover.replaceChildren();
    if(content){content.style.clipPath="";content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility=""}
    if(modal)modal.style.alignItems="";
    if(card)card.style.marginTop="";
