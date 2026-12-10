@@ -148,7 +148,7 @@ function openGame(i,sourceCard){
   $("#modal-game-title").setAttribute("aria-label",g.name);
   $("#modal-description").textContent=g.description||"";
   $("#modal-player-id").textContent=g.player_id||"未提供";
-  $("#modal-cover").replaceChildren();
+  $("#modal-cover").innerHTML=(g.cover?`<img src="${safe(assetPath(g.cover))}" alt="" loading="eager" decoding="async">`:"")+'<div class="modal-cover-shade"></div>';
   $("#modal-actions").innerHTML=`${g.invite_url?`<span class="glass-button-mount" id="modal-invite-mount"><a class="button button-primary" href="${safe(g.invite_url)}" target="_blank" rel="noopener">加入好友 ↗</a></span>`:""}${g.qrcode?`<span class="glass-button-mount" id="modal-qr-mount"><button class="button button-quiet" id="show-qr" type="button">顯示 QR Code</button></span>`:""}`;
   $("#modal-qr-wrap").hidden=true;$("#modal-qr-wrap").classList.remove("is-visible");
   if(g.invite_url&&window.mountGameHubGlassButton)window.mountGameHubGlassButton($("#modal-invite-mount"),{children:"加入好友 ↗",className:"gh-glass-button",size:"md",radius:999,blur:2,tintOpacity:.1,baseColor:"#111821",lineColor:"#dcecff",textColor:"#f5f8ff",intensity:1.15,onClick:()=>window.open(g.invite_url,"_blank","noopener,noreferrer")});
@@ -157,10 +157,8 @@ function openGame(i,sourceCard){
   $('[data-game-tab="journal"]').hidden=!hasMinecraftContent;
   $('[data-game-tab="videos"]').hidden=!hasMinecraftContent;
   setGameTab("info");
-  const modal=$("#game-modal"),visualRect=sourceVisual?.getBoundingClientRect(),cardStyle=sourceCard?getComputedStyle(sourceCard):null;
-  const state={phase:"opening",sourceCard,sourceVisual,sourceOverlay,origin:visualRect?{left:visualRect.left,top:visualRect.top,width:visualRect.width,height:visualRect.height}:null,sourceRadius:cardStyle?.borderRadius||"14px",sourceBorderWidth:"0px",sourceBorderColor:"transparent",sourceBorderStyle:"solid",modal,panel:null,shell:null,visual:null};
-  if(sourceCard&&sourceVisual){const live=makeLiveCoverShell(sourceVisual,sourceOverlay,sourceCard,state.origin);if(live){state.shell=live.shell;state.visual=live.visual}}
-  gameTransitionState=state;showModal("game-modal");state.openPromise=animateGameCardOpen(state);
+  gameTransitionState=null;
+  showModal("game-modal");
 }
 $$("[data-game-tab]").forEach(b=>b.addEventListener("click",()=>setGameTab(b.dataset.gameTab)));
 function openVideo(i){const v=data.videos[i];if(!v)return;activeVideo=v;const id=youtubeId(v.url);$("#video-modal-title").textContent=v.title;$("#embed-frame").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1" title="${safe(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<p>無法辨識影片網址。<a href="${safe(v.url)}" target="_blank" rel="noopener">前往 YouTube</a></p>`;showModal("video-modal")}
