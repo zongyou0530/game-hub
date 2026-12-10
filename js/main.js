@@ -50,7 +50,7 @@ async function hydrateGameCover(img){
  if(img.isConnected){img.classList.remove("is-loading");img.classList.add("is-loaded");img.closest(".game-card")?.classList.add("has-cover")}
 }
 function preloadGameCovers(){
- $(".game-card-image[data-cover-src]").forEach((img,index)=>{
+ $$(".game-card-image[data-cover-src]").forEach((img,index)=>{
   img.fetchPriority=index<3?"high":"auto";
   hydrateGameCover(img);
  });
