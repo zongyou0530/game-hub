@@ -1573,3 +1573,69 @@ button *::after,
   overflow:hidden!important;
   clip-path:inset(0 round inherit);
 }
+
+
+/* v1.0.41 — standard modal presentation: no zoom, cover stays visible, backdrop blur fades in. */
+#game-modal.modal-backdrop{
+  position:fixed;
+  isolation:isolate;
+  background:transparent!important;
+  overflow-y:auto;
+}
+#game-modal.modal-backdrop::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:rgba(5,6,11,.78);
+  -webkit-backdrop-filter:blur(0px) saturate(1);
+  backdrop-filter:blur(0px) saturate(1);
+  opacity:0;
+  transition:opacity 320ms ease,-webkit-backdrop-filter 320ms ease,backdrop-filter 320ms ease;
+}
+#game-modal.modal-backdrop.open::before{
+  opacity:1;
+  -webkit-backdrop-filter:blur(12px) saturate(1.12);
+  backdrop-filter:blur(12px) saturate(1.12);
+}
+#game-modal .game-modal-card{
+  position:relative;
+  z-index:1;
+  transform:none!important;
+  animation:game-modal-fade-in 240ms ease both!important;
+}
+@keyframes game-modal-fade-in{
+  from{opacity:0;translate:0 10px}
+  to{opacity:1;translate:0 0}
+}
+#game-modal .modal-game-cover{
+  position:relative!important;
+  display:block!important;
+  flex:0 0 auto;
+  min-width:0;
+  overflow:hidden;
+}
+#game-modal .modal-game-cover>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+#game-modal .modal-game-cover>.modal-cover-shade{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  #game-modal.modal-backdrop::before{transition:none!important}
+  #game-modal .game-modal-card{animation:none!important}
+}
