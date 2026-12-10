@@ -1550,3 +1550,26 @@ button *::after,
 @media(max-width:640px){#game-modal.modal-backdrop{padding:12px}#game-modal .game-modal-card{width:calc(100vw - 24px)!important;max-height:92vh!important;border-radius:14px!important}#game-modal #modal-cover.modal-game-cover{flex-basis:clamp(190px,58vw,255px)!important;height:clamp(190px,58vw,255px)!important}#game-modal .game-modal-card>.modal-content{padding:18px 15px 22px!important}#game-modal .game-modal-card>.modal-close{top:10px!important;left:10px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}}
 @supports(height:100dvh){#game-modal .game-modal-card{max-height:min(92dvh,900px)!important}@media(max-width:640px){#game-modal .game-modal-card{max-height:92dvh!important}}}
 @media(prefers-reduced-motion:reduce){#game-modal.modal-backdrop::before{transition:none!important}#game-modal .game-modal-card>.modal-close{transition:none!important}.game-card.is-transition-source .game-card-content{transition:none!important}}
+
+
+/* v1.0.39 — prevent the hidden source card and its old surface from leaking through the return transition. */
+.game-card.is-transition-source{
+  background:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+.game-card.is-transition-source::before,
+.game-card.is-transition-source::after{opacity:0!important;background:none!important;box-shadow:none!important}
+.game-card.is-transition-source .game-card-spotlight{display:none!important;opacity:0!important}
+#game-modal.modal-backdrop{background:transparent!important}
+#game-modal.modal-backdrop::before{
+  -webkit-backdrop-filter:blur(18px) saturate(1.14);
+  backdrop-filter:blur(18px) saturate(1.14);
+  transition:opacity 680ms cubic-bezier(.22,.72,.18,1);
+}
+.game-cover-live-shell{
+  border-radius:inherit;
+  overflow:hidden!important;
+  clip-path:inset(0 round inherit);
+}
