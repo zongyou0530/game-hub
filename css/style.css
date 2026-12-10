@@ -1691,3 +1691,24 @@ body.is-scrolled .search-sticky-shell .search-box{height:43px;transform:scale(.9
   .game-grid>.game-card,.game-grid>.game-card.is-visible{opacity:1;animation:none!important;transform:none!important}
   .game-card-image,.search-empty-state,.search-sticky-shell{transition:none!important;animation:none!important}
 }
+
+
+/* v1.0.50 — restore rounded clipping on the admin live cover preview */
+.logo-adjust-preview-stage{
+  position:relative;
+  overflow:hidden!important;
+  border-radius:16px!important;
+  isolation:isolate;
+  clip-path:inset(0 round 16px);
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+}
+.logo-adjust-preview-stage .preview-cover-image,
+.logo-adjust-preview-stage .preview-cover-shade{
+  border-radius:inherit!important;
+}
+.logo-adjust-preview-stage .preview-cover-image{
+  overflow:hidden;
+}
+@media(max-width:640px){
+  .logo-adjust-preview-stage{border-radius:13px!important;clip-path:inset(0 round 13px)}
+}
