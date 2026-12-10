@@ -1639,3 +1639,66 @@ button *::after,
   #game-modal.modal-backdrop::before{transition:none!important}
   #game-modal .game-modal-card{animation:none!important}
 }
+
+
+/* v1.0.42 — one transition system only: no shared-element animation, no image flash. */
+#game-modal.modal-backdrop{
+  display:flex!important;
+  visibility:hidden!important;
+  opacity:1!important;
+  pointer-events:none!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  transition:visibility 360ms step-end!important;
+}
+#game-modal.modal-backdrop.open{
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transition:visibility 0s!important;
+}
+#game-modal.modal-backdrop::before{
+  content:""!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  background:rgba(5,6,11,.78)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.1)!important;
+  backdrop-filter:blur(14px) saturate(1.1)!important;
+  opacity:0!important;
+  transition:opacity 360ms ease!important;
+}
+#game-modal.modal-backdrop.open::before{opacity:1!important}
+#game-modal.modal-backdrop.open.is-closing::before{opacity:0!important}
+#game-modal .game-modal-card{
+  position:relative!important;
+  z-index:1!important;
+  opacity:0!important;
+  translate:0 8px!important;
+  transform:none!important;
+  animation:none!important;
+  transition:opacity 300ms ease,translate 300ms ease!important;
+}
+#game-modal.modal-backdrop.open .game-modal-card{
+  opacity:1!important;
+  translate:0 0!important;
+  animation:none!important;
+}
+#game-modal.modal-backdrop.open.is-closing .game-modal-card{
+  opacity:0!important;
+  translate:0 6px!important;
+}
+#game-modal #modal-cover img{
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #game-modal.modal-backdrop,
+  #game-modal.modal-backdrop::before,
+  #game-modal .game-modal-card{transition:none!important}
+}
