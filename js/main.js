@@ -239,51 +239,18 @@ async function animateGameCardOpen(state){
   card.classList.remove("game-panel-reveal","game-transitioning");
   state.coverAnimation=null;state.phase="open";
 }
-async function closeModal(id){
-  const modal=$("#"+id);if(!modal)return;if(id!=="game-modal"){finishCloseModal(id);return}
-  const state=gameTransitionState;if(!state){finishCloseModal(id);gameClosing=false;return}
-  if(state.phase==="opening"){await state.openPromise;if(gameTransitionState!==state)return}
-  if(state.phase==="closing"||gameClosing)return;
-  gameClosing=true;state.phase="closing";
-  const card=modal.querySelector(".game-modal-card"),content=card?.querySelector(".modal-content"),reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  card?.classList.remove("game-panel-reveal");card?.classList.add("game-transitioning");
-  if(content){
-   const panelHeight=content.getBoundingClientRect().height;
-   if(!reduce){
-    content.style.height=panelHeight+"px";
-    content.style.flex="0 0 auto";
-    content.style.overflow="hidden";
-    content.style.visibility="visible";
-    const panel=runAnimation(content,[{height:panelHeight+"px"},{height:"0px"}],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"});
-    state.panel=panel;if(panel)await waitAnimation(panel);if(gameTransitionState!==state)return;panel?.cancel();state.panel=null;
-   }
-   content.style.height="0px";content.style.flex="0 0 auto";content.style.overflow="hidden";content.style.visibility="hidden";
-  }
-  if(gameTransitionState!==state)return;
-  // The panel now has zero layout height, so the cover remains in place
-  // and no transparent, full-size dialog area leaks the blurred page behind it.
+function closeModal(id){
+  const modal=$("#"+id);
+  if(!modal)return;
+  if(id!=="game-modal"){finishCloseModal(id);return}
+  if(modal.classList.contains("is-closing"))return;
+  clearTimeout(modal._closeTimer);
   modal.classList.add("is-closing");
-  const shell=state.shell,sourceCard=state.sourceCard;
-  if(shell&&sourceCard&&!reduce){
-   const shellRect=shell.getBoundingClientRect(),shellStyle=getComputedStyle(shell),sourceRect=sourceCard.getBoundingClientRect(),sourceCardStyle=getComputedStyle(sourceCard);
-   if(sourceRect.width&&sourceRect.height){
-    const visualStyle=state.sourceVisual?getComputedStyle(state.sourceVisual):null;
-    Object.assign(shell.style,{position:"fixed",left:shellRect.left+"px",top:shellRect.top+"px",width:shellRect.width+"px",height:shellRect.height+"px",right:"auto",bottom:"auto",zIndex:"10001",borderRadius:shellStyle.borderRadius,borderWidth:shellStyle.borderTopWidth,borderColor:shellStyle.borderTopColor,borderStyle:shellStyle.borderTopStyle,willChange:"left,top,width,height,border-radius,border-width,border-color"});
-    document.body.appendChild(shell);
-    const from={left:shellRect.left,top:shellRect.top,width:shellRect.width,height:shellRect.height,radius:shellStyle.borderRadius,borderWidth:shellStyle.borderTopWidth,borderColor:shellStyle.borderTopColor};
-    const to={left:sourceRect.left,top:sourceRect.top,width:sourceRect.width,height:sourceRect.height,radius:sourceCardStyle.borderRadius,borderWidth:sourceCardStyle.borderTopWidth,borderColor:sourceCardStyle.borderTopColor};
-    const move=animateLiveShell(shell,from,to,680,"cubic-bezier(.4,0,.78,.35)");
-    const visualMove=animateLiveVisual(state.visual,"none",visualStyle?.transform||"none","none",visualStyle?.filter||"none",680,"cubic-bezier(.4,0,.78,.35)");
-    state.coverAnimation=move;await Promise.all([waitAnimation(move),waitAnimation(visualMove)]);if(gameTransitionState!==state)return;move?.cancel();visualMove?.cancel();
-   }else await waitDuration(680);
-   shell.remove();state.shell=null;restoreTransitionSource(state);
-  }else{shell?.remove();state.shell=null;restoreTransitionSource(state);if(!reduce)await waitDuration(680)}
-  if(gameTransitionState!==state)return;
-  if(content){content.style.clipPath="";content.style.height="";content.style.flex="";content.style.overflow="";content.style.visibility=""}
-  if(modal)modal.style.alignItems="";
-  if(card)card.style.marginTop="";
-  card?.classList.remove("game-transitioning","game-panel-reveal");
-  finishCloseModal(id);gameTransitionState=null;gameClosing=false;activeGame=null;
+  modal._closeTimer=setTimeout(()=>{
+    if(modal.classList.contains("is-closing"))finishCloseModal(id);
+    gameClosing=false;
+    activeGame=null;
+  },360);
 }
 function finishCloseModal(id){
  const modal=$("#"+id);if(!modal)return;
