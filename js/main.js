@@ -61,11 +61,6 @@ function initLibraryInteractions(){
   const dock=document.createElement("div");dock.id="search-sticky-shell";dock.className="search-sticky-shell";
   hero.insertAdjacentElement("afterend",dock);dock.appendChild(tools);
  }
- if(grid&&!$("#game-count")){
-  const count=document.createElement("div");count.id="game-count";count.className="game-count";count.setAttribute("aria-live","polite");
-  count.innerHTML='<span class="game-count-number">07</span><span class="game-count-label"> GAMES</span>';
-  grid.before(count);
- }
  let scrollFrame=0;
  const updateScrollState=()=>{
   if(scrollFrame)return;
@@ -77,17 +72,6 @@ function initLibraryInteractions(){
   });
  };
  window.addEventListener("scroll",updateScrollState,{passive:true});updateScrollState();
-}
-function animateGameCount(value){
- const node=$("#game-count .game-count-number");if(!node)return;
- cancelAnimationFrame(countAnimationFrame);
- const start=Number(node.textContent)||0,begin=performance.now(),duration=420;
- const tick=now=>{
-  const t=Math.min(1,(now-begin)/duration),eased=1-Math.pow(1-t,3);
-  node.textContent=String(Math.round(start+(value-start)*eased)).padStart(2,"0");
-  if(t<1)countAnimationFrame=requestAnimationFrame(tick);
- };
- countAnimationFrame=requestAnimationFrame(tick);
 }
 function observeGameCards(cards){
  // Cards animate once when the result list is rendered; scrolling never hides or replays them.
