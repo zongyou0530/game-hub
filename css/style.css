@@ -1728,3 +1728,18 @@ body.is-scrolled .search-sticky-shell .search-box{height:43px;transform:scale(.9
   .logo-adjust-preview-stage{min-height:150px;border-radius:14px;clip-path:inset(0 round 14px)}
 }
 
+
+/* v1.0.52 — consistent rounded clipping for every game card */
+.game-grid > .game-card{
+  border-radius:18px!important;
+  overflow:hidden!important;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+}
+.game-grid > .game-card > .game-card-image,
+.game-grid > .game-card > .game-card-image-placeholder,
+.game-grid > .game-card > .game-card-fallback{
+  border-radius:inherit;
+}
+@media(max-width:640px){
+  .game-grid > .game-card{border-radius:14px!important}
+}
