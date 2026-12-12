@@ -1754,3 +1754,21 @@ body.is-scrolled .search-sticky-shell .search-box{height:43px;transform:scale(.9
     0 0 26px rgba(0,0,0,.58) !important;
   filter: drop-shadow(0 2px 5px rgba(0,0,0,.72));
 }
+
+
+/* Rounded clipping for the card highlight layers (including iOS Safari). */
+.game-card{
+  --card-radius:13px;
+  border-radius:var(--card-radius)!important;
+  overflow:hidden;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);
+}
+.game-card:before,
+.game-card .game-card-spotlight{
+  border-radius:inherit;
+  clip-path:inset(0 round var(--card-radius));
+  -webkit-clip-path:inset(0 round var(--card-radius));
+}
+@media(max-width:560px){
+  .game-card{--card-radius:10px}
+}
