@@ -155,7 +155,7 @@ function renderGames(searchTransition=false){
  const q=input.value.trim().toLowerCase();
  const paint=()=>{
   const games=data.games.filter(g=>`${g.name} ${g.description||""} ${g.player_id||""}`.toLowerCase().includes(q));
-  animateGameCount(games.length);
+  // Game count UI was removed from the current layout; do not call the deleted animator.
   grid.classList.toggle("is-empty",!games.length);
   grid.innerHTML=games.length?games.map((g,index)=>{
    const i=data.games.indexOf(g);
