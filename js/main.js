@@ -1,9 +1,9 @@
 const DATA_FILES = {games:"data/games.json", videos:"data/videos.json", profile:"data/profile.json", logs:"data/logs.json"};
 const API_BASE = "https://game-hub-api.zongyooou.workers.dev";
-let adminSession = sessionStorage.getItem("gamehub-session") || "";
+let adminSession = ""; try { adminSession = sessionStorage.getItem("gamehub-session") || ""; } catch (error) { console.warn("Session storage unavailable", error); }
 function apiHeaders(){return {"Content-Type":"application/json", ...(adminSession?{Authorization:"Bearer "+adminSession}:{})}}
 async function api(path, options={}){const r=await fetch(API_BASE+path,{...options,headers:{...apiHeaders(),...(options.headers||{})}});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||("API "+r.status));return body}
-function consumeLoginToken(){const m=location.hash.match(/(?:^|[&#])gh_session=([^&]+)/);if(m){adminSession=decodeURIComponent(m[1]);sessionStorage.setItem("gamehub-session",adminSession);history.replaceState(null,"",location.pathname+location.search)}}
+function consumeLoginToken(){const m=location.hash.match(/(?:^|[&#])gh_session=([^&]+)/);if(m){adminSession=decodeURIComponent(m[1]);try{sessionStorage.setItem("gamehub-session",adminSession)}catch(error){console.warn("Session storage unavailable",error)}history.replaceState(null,"",location.pathname+location.search)}}
 consumeLoginToken();
 const SAMPLE = {
   games:[
@@ -15,7 +15,7 @@ const SAMPLE = {
   logs:[],
   profile:{name:"ZONGYOU",avatar:"Z",bio:"喜歡遊戲，也喜歡記錄遊戲中的每一刻。",social:[]}
 };
-let data = structuredClone(SAMPLE), activeGame=null, activeVideo=null;
+let data = (typeof structuredClone === "function" ? structuredClone(SAMPLE) : JSON.parse(JSON.stringify(SAMPLE))), activeGame=null, activeVideo=null;
 let gameTransitionState=null, gameClosing=false;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -78,7 +78,43 @@ function observeGameCards(cards){
  cards.forEach(card=>card.classList.add("is-visible"));
 }
 function youtubeId(url){try{const u=new URL(url);if(u.hostname.includes("youtu.be"))return u.pathname.slice(1);if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/);return m?m[2]:""}catch{return""}}
-async function loadData(){for(const [key,path] of Object.entries(DATA_FILES)){try{const r=await fetch(path);if(r.ok)data[key]=await r.json()}catch(e){console.info("Using sample data for",path)}}localStorage.removeItem("gamehub-draft");data.logs=data.logs||[];initLibraryInteractions();renderAll();preloadGameQrs();preloadGameCovers()}
+async function loadData(){
+ const results=await Promise.all(Object.entries(DATA_FILES).map(async([key,path])=>{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),8000);
+  try{
+   const response=await fetch(path,{cache:"no-store",signal:controller.signal});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   return {key,value:await response.json()};
+  }catch(error){
+   console.warn("Could not load",path,error);
+   return {key,error};
+  }finally{clearTimeout(timeout)}
+ }));
+ for(const result of results){
+  if(result.error)continue;
+  const value=result.value;
+  if(result.key==="games"&&Array.isArray(value))data.games=value;
+  else if(result.key==="videos"&&Array.isArray(value))data.videos=value;
+  else if(result.key==="logs"&&Array.isArray(value))data.logs=value;
+  else if(result.key==="profile"&&value&&typeof value==="object")data.profile=value;
+ }
+ try{localStorage.removeItem("gamehub-draft")}catch(error){console.info("Local storage unavailable",error)}
+ data.logs=Array.isArray(data.logs)?data.logs:[];
+ try{
+  initLibraryInteractions();
+  renderAll();
+  preloadGameQrs();
+  preloadGameCovers();
+ }catch(error){
+  console.error("Game Hub render failed",error);
+  const grid=$("#game-grid");
+  if(grid){
+   grid.innerHTML='<div class="empty-state load-error"><strong>遊戲資料載入失敗</strong><span>請重新整理，或點擊下方按鈕重試。</span><button class="button button-quiet" id="retry-game-load" type="button">重新載入</button></div>';
+   $("#retry-game-load")?.addEventListener("click",()=>{grid.innerHTML='<div class="empty-state">正在載入遊戲資料…</div>';loadData()},{once:true});
+  }
+ }
+}
 async function saveDraft(){renderAll();preloadGameQrs();$("#admin-status").textContent="正在建立 GitHub 備份並發布資料…";try{await api("/api/data",{method:"PUT",body:JSON.stringify(data)});$("#admin-status").textContent="雲端發布成功：已先備份 GitHub 舊資料，再更新正式資料。";toast("雲端資料已發布")}catch(e){$("#admin-status").textContent="雲端發布失敗：本次變更尚未同步，請勿重新整理；請檢查登入或 API 設定後重試。"+e.message;toast("發布失敗，請勿重新整理頁面")}}
 function fitGameCardLogos(){
  $$(".game-card-logo-frame").forEach(frame=>{
